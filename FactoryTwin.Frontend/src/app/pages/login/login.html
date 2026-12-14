@@ -1,0 +1,117 @@
+<div class="login-page">
+
+  <div class="background-grid"></div>
+  <div class="background-glow"></div>
+
+  <main class="login-container">
+
+    <section class="brand-section">
+
+      <div class="brand-logo">
+        <div class="gear">
+          <div class="gear-inner">
+            <span>FT</span>
+          </div>
+        </div>
+      </div>
+
+      <h1>Factory<span>Twin</span></h1>
+      <p class="brand-subtitle">INDUSTRIAL DIGITAL TWIN</p>
+
+      <div class="brand-divider"></div>
+
+      <h2>Inteligência que transforma a indústria.</h2>
+
+      <p class="brand-description">
+        Monitore, simule e otimize seus processos industriais
+        em uma plataforma integrada de gestão inteligente.
+      </p>
+
+      <div class="system-status">
+        <span class="status-dot"></span>
+        PLATAFORMA DE GESTÃO INDUSTRIAL
+      </div>
+
+      <div class="decorative-circuit circuit-one"></div>
+      <div class="decorative-circuit circuit-two"></div>
+
+    </section>
+
+    <section class="form-section">
+
+      <div class="form-header">
+        <span class="form-label">ACESSO À PLATAFORMA</span>
+        <h2>Bem-vindo de volta</h2>
+        <p>Entre com suas credenciais para continuar.</p>
+      </div>
+
+      <form (ngSubmit)="entrar()">
+
+        <div class="form-group">
+          <label for="email">E-mail</label>
+          <input
+            id="email"
+            type="email"
+            name="email"
+            [(ngModel)]="email"
+            placeholder="seu@email.com"
+            autocomplete="username"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="senha">Senha</label>
+
+          <div class="password-wrapper">
+            <input
+              id="senha"
+              [type]="mostrarSenha ? 'text' : 'password'"
+              name="senha"
+              [(ngModel)]="senha"
+              placeholder="Digite sua senha"
+              autocomplete="current-password"
+              required
+            />
+
+            <button
+              type="button"
+              class="password-toggle"
+              (click)="mostrarSenha = !mostrarSenha"
+            >
+              {{ mostrarSenha ? 'Ocultar' : 'Mostrar' }}
+            </button>
+          </div>
+        </div>
+
+        @if (mensagemErro) {
+          <div class="error-message" role="alert">
+            {{ mensagemErro }}
+          </div>
+        }
+
+        <button
+          type="submit"
+          class="login-button"
+          [disabled]="carregando"
+        >
+          {{ carregando ? 'Entrando...' : 'Entrar na plataforma' }}
+          <span>→</span>
+        </button>
+
+      </form>
+
+      <div class="register-link">
+        Ainda não possui uma conta?
+        <a routerLink="/cadastro">Criar conta</a>
+      </div>
+
+      <div class="form-footer">
+        <span>FACTORYTWIN © 2026</span>
+        <span>AMBIENTE INDUSTRIAL INTELIGENTE</span>
+      </div>
+
+    </section>
+
+  </main>
+</div>

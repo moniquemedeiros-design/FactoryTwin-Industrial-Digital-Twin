@@ -1,0 +1,136 @@
+@if (mostrarLayout) {
+  <div class="app-layout" [class.menu-recolhido]="menuRecolhido">
+
+    <header class="main-header">
+
+      <a routerLink="/dashboard" class="header-brand">
+        <div class="header-logo">
+          <div class="header-logo-inner">FT</div>
+        </div>
+
+        <div class="brand-text">
+          <span class="brand-name">Factory<span>Twin</span></span>
+          <span class="brand-subtitle">INDUSTRIAL DIGITAL TWIN</span>
+        </div>
+      </a>
+
+      <div class="header-right">
+        <div class="system-status">
+          <span class="status-indicator"></span>
+          Sistema ativo
+        </div>
+      </div>
+
+    </header>
+
+    <div class="app-body">
+
+      <aside class="sidebar">
+
+        <button
+          class="menu-toggle"
+          type="button"
+          (click)="alternarMenu()"
+          [attr.aria-label]="menuRecolhido ? 'Expandir menu' : 'Recolher menu'"
+          [attr.title]="menuRecolhido ? 'Expandir menu' : 'Recolher menu'"
+        >
+          <span>{{ menuRecolhido ? '☰' : '✕' }}</span>
+          <span class="toggle-text">
+            {{ menuRecolhido ? 'Expandir menu' : 'Recolher menu' }}
+          </span>
+        </button>
+
+        <span class="menu-label">MENU PRINCIPAL</span>
+
+        <nav class="sidebar-navigation">
+
+          <a routerLink="/dashboard"
+             routerLinkActive="active"
+             [routerLinkActiveOptions]="{ exact: true }"
+             title="Dashboard">
+            <span class="menu-icon">▦</span>
+            <span class="menu-text">Dashboard</span>
+          </a>
+
+          <a routerLink="/linha-producao"
+             routerLinkActive="active"
+             title="Linha de Produção">
+            <span class="menu-icon">⚙</span>
+            <span class="menu-text">Linha de Produção</span>
+          </a>
+
+          <a routerLink="/parametros"
+               routerLinkActive="active"
+               title="Parâmetros">
+              <span class="menu-icon">⚙</span>
+              <span class="menu-text">Parâmetros</span>
+            </a>
+
+            <a routerLink="/simulacao"
+             routerLinkActive="active"
+             title="Simulação">
+            <span class="menu-icon">◈</span>
+            <span class="menu-text">Simulação</span>
+          </a>
+
+          <a routerLink="/historico-producao"
+             routerLinkActive="active"
+             title="Histórico de Produção">
+            <span class="menu-icon">▤</span>
+            <span class="menu-text">Histórico de Produção</span>
+          </a>
+
+          <a routerLink="/resultados"
+             routerLinkActive="active"
+             title="Resultados">
+            <span class="menu-icon">▤</span>
+            <span class="menu-text">Resultados</span>
+          </a>
+
+          <a routerLink="/otimizacao"
+             routerLinkActive="active"
+             title="Otimização">
+            <span class="menu-icon">⌁</span>
+            <span class="menu-text">Otimização</span>
+          </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+          <span class="sidebar-bottom-title">FACTORYTWIN</span>
+          <span class="sidebar-bottom-subtitle">
+            GESTÃO INDUSTRIAL INTELIGENTE
+          </span>
+        </div>
+
+        <button
+          class="logout-button"
+          type="button"
+          (click)="sair()"
+          title="Encerrar sessão"
+        >
+          <span class="logout-icon">↗</span>
+          <span class="menu-text">Sair da plataforma</span>
+        </button>
+
+      </aside>
+
+      <div class="main-area">
+
+        <main class="page-content">
+          <router-outlet />
+        </main>
+
+        <footer class="main-footer">
+          <span>FACTORYTWIN © 2026</span>
+          <span>INDUSTRIAL DIGITAL TWIN</span>
+        </footer>
+
+      </div>
+
+    </div>
+
+  </div>
+} @else {
+  <router-outlet />
+}

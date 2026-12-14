@@ -1,0 +1,308 @@
+<div class="simulation-page">
+
+  <section class="page-heading">
+    <div>
+      <span class="section-tag">GESTÃO INDUSTRIAL / ANÁLISE</span>
+      <h1>Simulação de Produção</h1>
+      <p>Configure cenários, analise indicadores estimados e acompanhe os registros.</p>
+    </div>
+
+    <div class="system-indicator">
+      <span class="status-dot"></span>
+      {{ carregando ? 'Carregando módulo' : 'Módulo conectado' }}
+    </div>
+  </section>
+
+  <div class="simulation-feedback success-feedback" *ngIf="mensagem">
+    {{ mensagem }}
+  </div>
+
+  <div class="simulation-feedback error-feedback" *ngIf="erro">
+    {{ erro }}
+  </div>
+
+  <section class="summary-grid">
+    <article class="summary-card">
+      <div class="card-icon">◷</div>
+      <div>
+        <span class="summary-label">Cenários registrados</span>
+        <strong>{{ carregando ? '—' : totalSimulacoes }}</strong>
+        <small>Total armazenado no sistema</small>
+      </div>
+    </article>
+
+    <article class="summary-card">
+      <div class="card-icon">▤</div>
+      <div>
+        <span class="summary-label">Último registro</span>
+        <strong class="summary-date">
+          {{ ultimaSimulacao ? (ultimaSimulacao | date:'dd/MM/yyyy') : '—' }}
+        </strong>
+        <small>{{ ultimaSimulacao ? 'Data da última simulação' : 'Nenhum registro disponível' }}</small>
+      </div>
+    </article>
+
+    <article class="summary-card">
+      <div class="card-icon">◈</div>
+      <div>
+        <span class="summary-label">Unidades registradas</span>
+        <strong>{{ carregando ? '—' : (totalProduzido | number:'1.0-0') }}</strong>
+        <small>Soma dos cenários cadastrados</small>
+      </div>
+    </article>
+
+    <article class="summary-card">
+      <div class="card-icon">◎</div>
+      <div>
+        <span class="summary-label">Status do módulo</span>
+        <strong class="status-text">{{ carregando ? 'Carregando' : 'Conectado' }}</strong>
+        <small>Comunicação com a API</small>
+      </div>
+    </article>
+  </section>
+
+  <section class="simulation-layout">
+
+    <article class="panel configuration-panel">
+      <div class="panel-heading">
+        <div>
+          <span class="section-tag">01 / CONFIGURAÇÃO</span>
+          <h2>{{ editando ? 'Editar cenário' : 'Novo cenário' }}</h2>
+          <p>Informe os dados para compor sua análise de produção.</p>
+        </div>
+        <div class="panel-icon">⚙</div>
+      </div>
+
+      <form class="simulation-form" (ngSubmit)="salvarSimulacao()">
+
+        <div class="form-group full-width">
+          <label for="simulation-name">Nome do cenário</label>
+          <input
+            id="simulation-name"
+            name="nome"
+            type="text"
+            maxlength="100"
+            required
+            [(ngModel)]="formulario.nome"
+            placeholder="Ex.: Produção do turno da manhã">
+        </div>
+
+        <div class="form-group full-width">
+          <label for="production-line">Linha de produção</label>
+          <select
+            id="production-line"
+            name="linhaProducaoId"
+            required
+            [(ngModel)]="formulario.linhaProducaoId">
+            <option [ngValue]="0">Selecione uma linha de produção</option>
+            <option
+              *ngFor="let linha of linhas"
+              [ngValue]="linha.id"
+              [disabled]="!linha.ativa">
+              {{ linha.nome }}{{ !linha.ativa ? ' (Inativa)' : '' }}
+            </option>
+          </select>
+          <small class="field-hint" *ngIf="linhas.length === 0 && !carregando">
+            Cadastre uma linha de produção antes de criar um cenário.
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="quantity">Quantidade produzida</label>
+          <div class="input-with-unit">
+            <input
+              id="quantity"
+              name="quantidade"
+              type="number"
+              min="1"
+              max="1000000"
+              required
+              [(ngModel)]="formulario.quantidadeProduzida"
+              placeholder="0">
+            <span>unidades</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="duration">Duração do cenário</label>
+          <div class="input-with-unit">
+            <input
+              id="duration"
+              name="duracao"
+              type="number"
+              min="0.1"
+              max="100000"
+              step="0.1"
+              required
+              [(ngModel)]="formulario.duracaoMinutos"
+              placeholder="0">
+            <span>minutos</span>
+          </div>
+        </div>
+
+        <div class="form-group full-width">
+          <label for="observations">Observações</label>
+          <textarea
+            id="observations"
+            name="observacoes"
+            rows="4"
+            maxlength="1000"
+            [(ngModel)]="formulario.observacoes"
+            placeholder="Adicione informações relevantes sobre este cenário...">
+          </textarea>
+        </div>
+
+        <div class="form-actions">
+          <button
+            *ngIf="editando"
+            type="button"
+            class="secondary-button"
+            (click)="novaSimulacao()">
+            Cancelar edição
+          </button>
+
+          <button
+            type="submit"
+            [disabled]="salvando || carregando || linhas.length === 0 || !formularioValido">
+            {{ salvando ? 'Salvando...' : (editando ? 'Salvar alterações' : 'Registrar cenário') }}
+            <span>→</span>
+          </button>
+        </div>
+
+      </form>
+    </article>
+
+    <article class="panel preview-panel">
+      <div class="panel-heading">
+        <div>
+          <span class="section-tag">02 / ANÁLISE DO CENÁRIO</span>
+          <h2>Prévia de produção</h2>
+          <p>Indicadores atualizados conforme os valores informados.</p>
+        </div>
+        <div class="panel-icon">▧</div>
+      </div>
+
+      <div class="preview-content">
+        <div class="preview-illustration">
+          <div class="illustration-grid"></div>
+          <div class="factory-symbol">⚙</div>
+          <div class="orbit orbit-one"></div>
+          <div class="orbit orbit-two"></div>
+        </div>
+
+        <div class="preview-caption">
+          <span class="preview-live-dot"></span>
+          PRÉVIA DINÂMICA
+        </div>
+
+        <h3>{{ formulario.nome || 'Seu cenário de produção' }}</h3>
+        <p class="preview-line">
+          {{ nomeLinhaSelecionada }}
+        </p>
+
+        <div class="preview-empty" *ngIf="!previaValida">
+          Informe a quantidade e a duração para visualizar os indicadores estimados.
+        </div>
+
+        <div class="preview-metrics" *ngIf="previaValida">
+          <div class="preview-metric-main">
+            <span>Produtividade estimada</span>
+            <strong>{{ produtividadePorHora | number:'1.1-2' }}</strong>
+            <small>unidades por hora</small>
+          </div>
+
+          <div class="preview-metric-grid">
+            <div>
+              <span>Produção informada</span>
+              <strong>{{ formulario.quantidadeProduzida | number:'1.0-0' }}</strong>
+              <small>unidades</small>
+            </div>
+            <div>
+              <span>Duração informada</span>
+              <strong>{{ formulario.duracaoMinutos }}</strong>
+              <small>minutos</small>
+            </div>
+            <div>
+              <span>Tempo por unidade</span>
+              <strong>{{ tempoMedioPorUnidade | number:'1.2-3' }}</strong>
+              <small>minutos/unidade</small>
+            </div>
+            <div>
+              <span>Linha selecionada</span>
+              <strong class="preview-line-value">{{ nomeLinhaSelecionada }}</strong>
+              <small>linha de produção</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="preview-note">
+          <span>ⓘ</span>
+          Os indicadores são estimativas matemáticas calculadas com base na quantidade e no tempo informados. Não representam medições reais nem eficiência operacional.
+        </div>
+      </div>
+    </article>
+
+  </section>
+
+  <section class="panel history-panel">
+    <div class="panel-heading history-heading">
+      <div>
+        <span class="section-tag">03 / ACOMPANHAMENTO</span>
+        <h2>Histórico de cenários</h2>
+        <p>Consulte, edite ou remova os registros salvos.</p>
+      </div>
+
+      <span class="record-counter">{{ simulacoes.length }} registros</span>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>CENÁRIO</th>
+            <th>LINHA DE PRODUÇÃO</th>
+            <th>DATA</th>
+            <th>QUANTIDADE</th>
+            <th>DURAÇÃO</th>
+            <th>STATUS</th>
+            <th>AÇÕES</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngIf="carregando">
+            <td colspan="7" class="history-message">Carregando cenários...</td>
+          </tr>
+
+          <tr *ngIf="!carregando && simulacoes.length === 0">
+            <td colspan="7">
+              <div class="empty-state">
+                <div class="empty-icon">▤</div>
+                <strong>Nenhum cenário encontrado</strong>
+                <span>Os registros aparecerão aqui após serem cadastrados.</span>
+              </div>
+            </td>
+          </tr>
+
+          <tr *ngFor="let item of simulacoes">
+            <td><strong class="simulation-name">{{ item.nome }}</strong></td>
+            <td>{{ nomeDaLinha(item) }}</td>
+            <td>{{ item.dataExecucao | date:'dd/MM/yyyy HH:mm' }}</td>
+            <td>{{ item.quantidadeProduzida | number:'1.0-0' }}</td>
+            <td>{{ item.duracaoMinutos }} min</td>
+            <td>
+              <span class="simulation-status">{{ item.status }}</span>
+            </td>
+            <td>
+              <div class="simulation-actions">
+                <button type="button" (click)="editarSimulacao(item)">Editar</button>
+                <button type="button" class="remove-action" (click)="excluirSimulacao(item)">Excluir</button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</div>

@@ -1,0 +1,25 @@
+# .NET
+**/bin/
+**/obj/
+*.user
+*.suo
+*.cache
+
+# Configurações locais e segredos
+**/appsettings.Development.json
+**/appsettings.*.Local.json
+**/secrets.json
+.env
+.env.*
+
+# Angular / Node
+**/node_modules/
+**/dist/
+**/.angular/
+**/coverage/
+
+# IDE e sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

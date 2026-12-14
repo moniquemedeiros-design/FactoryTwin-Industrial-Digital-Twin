@@ -1,0 +1,183 @@
+<div class="history-page">
+
+  <section class="page-heading">
+    <div>
+      <span class="section-tag">CONTROLE INDUSTRIAL</span>
+      <h1>Histórico de Produção</h1>
+      <p>Registre e acompanhe a produção realizada nas linhas da fábrica.</p>
+    </div>
+    <div class="system-indicator">
+      <span class="status-dot"></span>
+      Dados reais de produção
+    </div>
+  </section>
+
+  <section class="summary-grid">
+    <article class="summary-card">
+      <div class="card-icon">▤</div>
+      <div>
+        <span class="summary-label">Registros realizados</span>
+        <strong>{{ totalRegistros }}</strong>
+        <small>Históricos cadastrados</small>
+      </div>
+    </article>
+
+    <article class="summary-card">
+      <div class="card-icon">▦</div>
+      <div>
+        <span class="summary-label">Produção total</span>
+        <strong>{{ totalProduzido | number }}</strong>
+        <small>Unidades produzidas</small>
+      </div>
+    </article>
+
+    <article class="summary-card">
+      <div class="card-icon warning-icon">!</div>
+      <div>
+        <span class="summary-label">Peças defeituosas</span>
+        <strong>{{ totalDefeituoso | number }}</strong>
+        <small>Unidades registradas</small>
+      </div>
+    </article>
+
+    <article class="summary-card">
+      <div class="card-icon">%</div>
+      <div>
+        <span class="summary-label">Taxa de defeitos</span>
+        <strong>{{ percentualDefeitos | number:'1.1-2' }}%</strong>
+        <small>Sobre a produção registrada</small>
+      </div>
+    </article>
+  </section>
+
+  <section class="content-panel">
+    <div class="panel-heading">
+      <div>
+        <span class="section-tag">NOVO LANÇAMENTO</span>
+        <h2>Registrar produção</h2>
+        <p>Informe os dados da produção realizada.</p>
+      </div>
+      <div class="panel-icon">＋</div>
+    </div>
+
+    <div class="feedback success-feedback" *ngIf="mensagemSucesso">
+      {{ mensagemSucesso }}
+    </div>
+    <div class="feedback error-feedback" *ngIf="mensagemErro">
+      {{ mensagemErro }}
+    </div>
+
+    <form class="history-form" (ngSubmit)="salvarHistorico()">
+      <div class="form-group full-width">
+        <label for="linha">Linha de produção *</label>
+        <select id="linha" name="linha" [(ngModel)]="linhaProducaoId" required>
+          <option [ngValue]="null">Selecione uma linha de produção</option>
+          <option *ngFor="let linha of linhas" [ngValue]="linha.id" [disabled]="!linha.ativa">
+            {{ linha.nome }}{{ !linha.ativa ? ' (Inativa)' : '' }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="produzida">Quantidade produzida *</label>
+        <input id="produzida" name="produzida" type="number"
+          min="0" max="1000000" step="1"
+          [(ngModel)]="quantidadeProduzida" required placeholder="Ex.: 500">
+      </div>
+
+      <div class="form-group">
+        <label for="defeituosa">Quantidade defeituosa *</label>
+        <input id="defeituosa" name="defeituosa" type="number"
+          min="0" max="1000000" step="1"
+          [(ngModel)]="quantidadeDefeituosa" required>
+        <small class="field-hint" *ngIf="quantidadeDefeituosa !== null && quantidadeProduzida !== null && quantidadeDefeituosa > quantidadeProduzida">
+          A quantidade defeituosa não pode ser maior que a produzida.
+        </small>
+      </div>
+
+      <div class="form-group">
+        <label for="tempo">Tempo de produção (minutos) *</label>
+        <input id="tempo" name="tempo" type="number"
+          min="0" max="100000" step="0.1"
+          [(ngModel)]="tempoProducaoMinutos" required placeholder="Ex.: 120">
+      </div>
+
+      <div class="form-group">
+        <label for="data">Data do registro *</label>
+        <input id="data" name="data" type="date"
+          [(ngModel)]="dataRegistro" required>
+      </div>
+
+      <div class="form-group full-width">
+        <label for="observacoes">Observações</label>
+        <textarea id="observacoes" name="observacoes"
+          [(ngModel)]="observacoes" maxlength="300"
+          placeholder="Informações adicionais sobre a produção..."></textarea>
+        <small class="field-hint">{{ observacoes.length }}/300 caracteres</small>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="secondary-button" (click)="limparFormulario()">
+          Limpar
+        </button>
+        <button type="submit" [disabled]="salvando || linhas.length === 0">
+          {{ salvando ? 'Salvando...' : '＋ Registrar produção' }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <section class="content-panel records-panel">
+    <div class="panel-heading records-heading">
+      <div>
+        <span class="section-tag">ACOMPANHAMENTO</span>
+        <h2>Registros de produção</h2>
+        <p>Histórico dos lançamentos realizados na fábrica.</p>
+      </div>
+      <span class="record-counter">{{ totalRegistros }} registros</span>
+    </div>
+
+    <div class="loading-state" *ngIf="carregando">
+      Carregando registros...
+    </div>
+
+    <div class="table-wrapper" *ngIf="!carregando && historicos.length > 0">
+      <table>
+        <thead>
+          <tr>
+            <th>DATA</th>
+            <th>LINHA DE PRODUÇÃO</th>
+            <th>PRODUZIDAS</th>
+            <th>DEFEITUOSAS</th>
+            <th>TEMPO</th>
+            <th>OBSERVAÇÕES</th>
+            <th>AÇÕES</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of historicos">
+            <td>{{ item.dataRegistro | date:'dd/MM/yyyy' }}</td>
+            <td class="line-name">{{ item.linhaProducao?.nome || 'Linha #' + item.linhaProducaoId }}</td>
+            <td>{{ item.quantidadeProduzida | number }}</td>
+            <td class="defect-value">{{ item.quantidadeDefeituosa | number }}</td>
+            <td>{{ item.tempoProducaoMinutos | number:'1.0-2' }} min</td>
+            <td class="observation-cell">{{ item.observacoes || '—' }}</td>
+            <td>
+              <button type="button" class="delete-button"
+                (click)="excluirHistorico(item.id)" title="Excluir registro">
+                Excluir
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="empty-state" *ngIf="!carregando && historicos.length === 0">
+      <div class="empty-icon">▤</div>
+      <strong>Nenhum registro de produção</strong>
+      <span>Cadastre o primeiro histórico usando o formulário acima.</span>
+    </div>
+  </section>
+
+</div>

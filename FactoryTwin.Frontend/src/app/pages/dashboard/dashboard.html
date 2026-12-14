@@ -1,0 +1,263 @@
+<main class="dashboard-page">
+
+  <section class="welcome-section">
+    <div>
+      <span class="eyebrow">FACTORYTWIN / VISÃO GERAL</span>
+      <h1>Dashboard</h1>
+      <p>Acompanhe o desempenho e a operação da sua fábrica.</p>
+    </div>
+
+    <div class="system-status">
+      <span class="status-indicator"></span>
+      <span>{{ carregando ? 'Carregando dados' : 'Sistema operacional' }}</span>
+    </div>
+  </section>
+
+  <section class="section-heading">
+    <div>
+      <h2>Indicadores gerais</h2>
+      <p>Resumo dos principais indicadores de produção</p>
+    </div>
+    <span class="demo-label">
+      {{ carregando ? 'CARREGANDO API' : 'DADOS DO BACKEND' }}
+    </span>
+  </section>
+
+  <section class="kpi-grid">
+
+    <article class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">Produção total</span>
+        <span class="kpi-icon">▤</span>
+      </div>
+      <strong>{{ carregando ? '—' : (producaoTotal | number:'1.0-0') }}</strong>
+      <span class="kpi-description">Peças produzidas</span>
+      <div class="kpi-line blue"></div>
+    </article>
+
+    <article class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">Peças defeituosas</span>
+        <span class="kpi-icon">⚠</span>
+      </div>
+      <strong>{{ carregando ? '—' : (pecasDefeituosas | number:'1.0-0') }}</strong>
+      <span class="kpi-description">Total registrado no histórico</span>
+      <div class="kpi-line orange"></div>
+    </article>
+
+    <article class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">Taxa de defeitos</span>
+        <span class="kpi-icon">%</span>
+      </div>
+      <strong>{{ carregando ? '—' : (taxaDefeitos | number:'1.1-2') + '%' }}</strong>
+      <span class="kpi-description">Defeitos sobre a produção total</span>
+      <div class="kpi-line red"></div>
+    </article>
+
+    <article class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">Eficiência</span>
+        <span class="kpi-icon">◉</span>
+      </div>
+      <strong>{{ carregando ? '—' : (eficienciaMedia | number:'1.1-2') + '%' }}</strong>
+      <span class="kpi-description">Média dos resultados</span>
+      <div class="kpi-line cyan"></div>
+    </article>
+
+    <article class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">Produtividade</span>
+        <span class="kpi-icon">↗</span>
+      </div>
+      <strong>{{ carregando ? '—' : (produtividadeMedia | number:'1.1-2') }}</strong>
+      <span class="kpi-description">Média dos resultados</span>
+      <div class="kpi-line purple"></div>
+    </article>
+
+    <article class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">Máquinas</span>
+        <span class="kpi-icon">⚙</span>
+      </div>
+      <strong>{{ carregando ? '—' : totalMaquinas }}</strong>
+      <span class="kpi-description">Equipamentos cadastrados</span>
+      <div class="kpi-line green"></div>
+    </article>
+
+  </section>
+
+  <section class="main-panels">
+
+    <article class="panel production-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Desempenho da produção</h2>
+          <p>Acompanhamento dos registros produtivos</p>
+        </div>
+        <span class="panel-symbol">▥</span>
+      </div>
+
+      <div class="empty-chart">
+        <div class="chart-empty" *ngIf="!carregando && graficoProducao.length === 0">
+          <strong>Nenhum dado disponível</strong>
+          <p>Ainda não existem históricos de produção cadastrados.</p>
+        </div>
+
+        <div class="chart-bars" *ngIf="!carregando && graficoProducao.length > 0">
+          <div class="chart-column" *ngFor="let ponto of graficoProducao">
+            <strong class="chart-value">{{ ponto.quantidade }}</strong>
+            <div class="chart-bar-area">
+              <div class="chart-bar" [style.height.%]="ponto.altura"></div>
+            </div>
+            <span class="chart-date">{{ ponto.data }}</span>
+          </div>
+        </div>
+
+        <div class="chart-loading" *ngIf="carregando">
+          Carregando histórico de produção...
+        </div>
+      </div>
+    </article>
+
+    <article class="panel status-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Status da operação</h2>
+          <p>Visão geral dos equipamentos</p>
+        </div>
+        <span class="panel-symbol">◈</span>
+      </div>
+
+      <div class="operation-empty" *ngIf="carregando">
+        <strong>Carregando máquinas...</strong>
+      </div>
+
+      <div class="operation-empty" *ngIf="!carregando && totalMaquinas === 0">
+        <strong>Nenhuma máquina cadastrada</strong>
+        <p>Cadastre máquinas para acompanhar a operação.</p>
+      </div>
+
+      <div class="machine-status-list" *ngIf="!carregando && totalMaquinas > 0">
+        <div class="machine-status-item" *ngFor="let item of statusMaquinas">
+          <div class="machine-status-heading">
+            <span>
+              <i class="legend-dot" [ngClass]="classeStatus(item.nome)"></i>
+              {{ item.nome }}
+            </span>
+            <strong>{{ item.quantidade }} / {{ totalMaquinas }}</strong>
+          </div>
+          <div class="status-progress">
+            <div
+              class="status-progress-fill"
+              [ngClass]="classeStatus(item.nome)"
+              [style.width.%]="(item.quantidade / totalMaquinas) * 100">
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="status-legend">
+        <span><i class="legend-dot operational"></i> Operacional</span>
+        <span><i class="legend-dot attention"></i> Atenção</span>
+        <span><i class="legend-dot stopped"></i> Parada</span>
+      </div>
+    </article>
+
+  </section>
+
+  <section class="bottom-panels">
+
+    <article class="panel recent-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Simulações recentes</h2>
+          <p>Últimas simulações de produção</p>
+        </div>
+        <span class="panel-symbol">◷</span>
+      </div>
+
+      <div class="empty-list" *ngIf="carregando">
+        <span>◷</span>
+        <p>Carregando simulações...</p>
+      </div>
+
+      <div class="empty-list" *ngIf="!carregando && simulacoesRecentes.length === 0">
+        <span>▤</span>
+        <p>Nenhuma simulação para exibir.</p>
+      </div>
+
+      <div class="simulation-list" *ngIf="!carregando && simulacoesRecentes.length > 0">
+        <div class="simulation-item" *ngFor="let simulacao of simulacoesRecentes">
+          <div>
+            <strong>{{ simulacao.nome }}</strong>
+            <small>{{ simulacao.dataExecucao | date:'dd/MM/yyyy HH:mm' }}</small>
+          </div>
+          <div class="simulation-info">
+            <span>{{ simulacao.status }}</span>
+            <small>{{ simulacao.quantidadeProduzida }} peças</small>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="panel quick-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Acesso rápido</h2>
+          <p>Áreas do FactoryTwin</p>
+        </div>
+        <span class="panel-symbol">⌘</span>
+      </div>
+
+      <div class="quick-links">
+        <a routerLink="/linha-producao">
+          <span class="quick-icon">▥</span>
+          <span>
+            <strong>Linha de produção</strong>
+            <small>Gerenciar linhas e estações</small>
+          </span>
+          <b>›</b>
+        </a>
+
+        <a routerLink="/simulacao">
+          <span class="quick-icon">◉</span>
+          <span>
+            <strong>Simulações</strong>
+            <small>Executar e acompanhar simulações</small>
+          </span>
+          <b>›</b>
+        </a>
+
+        <a routerLink="/resultados">
+          <span class="quick-icon">▤</span>
+          <span>
+            <strong>Resultados</strong>
+            <small>Consultar indicadores e resultados</small>
+          </span>
+          <b>›</b>
+        </a>
+
+        <a routerLink="/otimizacao">
+          <span class="quick-icon">↗</span>
+          <span>
+            <strong>Otimização</strong>
+            <small>Analisar oportunidades de melhoria</small>
+          </span>
+          <b>›</b>
+        </a>
+      </div>
+    </article>
+
+  </section>
+
+  <div class="api-error" *ngIf="erros.length > 0">
+    Não foi possível carregar: {{ erros.join(', ') }}.
+    Verifique se a API está em execução e se sua sessão continua válida.
+  </div>
+
+  <footer class="dashboard-note">
+    <span class="note-dot"></span>
+    <span>Indicadores consultados diretamente no backend FactoryTwin.</span>
+  </footer>
+
+</main>

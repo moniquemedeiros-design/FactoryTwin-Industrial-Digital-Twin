@@ -1,0 +1,6 @@
+@FactoryTwin.API_HostAddress = http://localhost:5190
+
+GET {{FactoryTwin.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

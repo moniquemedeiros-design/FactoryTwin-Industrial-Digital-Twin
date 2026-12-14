@@ -1,0 +1,316 @@
+<div class="results-page">
+
+  <section class="page-heading">
+    <div>
+      <span class="section-tag">INTELIGÊNCIA DE PRODUÇÃO</span>
+      <h1>Análise de Desempenho</h1>
+      <p>Compare resultados, produtividade e qualidade das linhas de produção.</p>
+    </div>
+
+    <div class="system-indicator">
+      <span class="status-dot"></span>
+      {{ carregando ? 'Carregando análises' : 'Central de desempenho' }}
+    </div>
+  </section>
+
+  <div class="results-feedback" *ngIf="erro">
+    {{ erro }}
+  </div>
+
+  <section class="kpi-grid">
+
+    <article class="kpi-card">
+      <div class="kpi-top">
+        <span>Produtividade geral</span>
+        <div class="kpi-icon">▥</div>
+      </div>
+      <strong>{{ carregando ? '—' : (produtividadeMedia | number:'1.1-2') }} <small>peças/h</small></strong>
+      <span class="kpi-description">Peças produzidas por hora registrada</span>
+    </article>
+
+    <article class="kpi-card">
+      <div class="kpi-top">
+        <span>Taxa geral de defeitos</span>
+        <div class="kpi-icon">◎</div>
+      </div>
+      <strong>{{ carregando ? '—' : (taxaDefeitosGeral | number:'1.1-2') }} <small>%</small></strong>
+      <span class="kpi-description">Percentual de peças defeituosas</span>
+    </article>
+
+    <article class="kpi-card">
+      <div class="kpi-top">
+        <span>Linhas analisadas</span>
+        <div class="kpi-icon">▤</div>
+      </div>
+      <strong>{{ carregando ? '—' : comparativoLinhas.length }}</strong>
+      <span class="kpi-description">Linhas cadastradas no sistema</span>
+    </article>
+
+    <article class="kpi-card">
+      <div class="kpi-top">
+        <span>Registros analisados</span>
+        <div class="kpi-icon">◷</div>
+      </div>
+      <strong>{{ carregando ? '—' : totalRegistros }}</strong>
+      <span class="kpi-description">Apontamentos reais de produção</span>
+    </article>
+
+  </section>
+
+  <section class="analysis-grid">
+
+    <article class="panel performance-panel">
+      <div class="panel-heading">
+        <div>
+          <span class="section-tag">EVOLUÇÃO</span>
+          <h2>Produção ao longo do tempo</h2>
+          <p>Quantidade produzida por dia, considerando os últimos registros.</p>
+        </div>
+        <span class="panel-symbol">▥</span>
+      </div>
+
+      <div class="chart-empty">
+        <div class="chart-grid results-chart">
+          <div class="chart-line line-one"></div>
+          <div class="chart-line line-two"></div>
+          <div class="chart-line line-three"></div>
+          <div class="chart-line line-four"></div>
+
+          <div class="results-bars" *ngIf="!carregando && evolucaoProducao.length > 0">
+            <div class="result-bar-item" *ngFor="let item of evolucaoProducao">
+              <div class="result-bar-value">{{ item.produzido | number }}</div>
+              <div
+                class="result-bar"
+                [style.height.%]="alturaBarra(item.produzido, maiorProducaoDia)"
+                [title]="nomeData(item.data) + ': ' + item.produzido + ' peças'">
+              </div>
+              <span>{{ nomeData(item.data) }}</span>
+            </div>
+          </div>
+
+          <div class="chart-message" *ngIf="!carregando && evolucaoProducao.length === 0">
+            <div class="chart-icon">⌁</div>
+            <strong>Sem dados de produção</strong>
+            <span>Cadastre apontamentos na página Histórico para visualizar a evolução.</span>
+          </div>
+
+          <div class="chart-message" *ngIf="carregando">
+            <strong>Carregando indicadores...</strong>
+          </div>
+        </div>
+        <div class="chart-axis">
+          <span>Data dos registros</span>
+          <span>Peças produzidas</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="panel efficiency-panel">
+      <div class="panel-heading">
+        <div>
+          <span class="section-tag">DESTAQUE</span>
+          <h2>Melhor produtividade</h2>
+          <p>Linha com maior produção por hora registrada.</p>
+        </div>
+        <span class="panel-symbol">◈</span>
+      </div>
+
+      <div class="efficiency-content">
+        <div class="efficiency-circle">
+          <div class="circle-inner">
+            <strong>
+              {{ carregando ? '—' : (melhorLinha ? (melhorLinha.produtividade | number:'1.1-1') : '0') }}
+            </strong>
+            <span>Peças por hora</span>
+          </div>
+        </div>
+
+        <div class="efficiency-legend">
+          <div>
+            <span class="legend-dot blue"></span>
+            <span>Linha destaque</span>
+            <strong>{{ melhorLinha?.nome || 'Sem dados' }}</strong>
+          </div>
+          <div>
+            <span class="legend-dot cyan"></span>
+            <span>Produção</span>
+            <strong>{{ melhorLinha ? (melhorLinha.produzido | number) : '—' }} peças</strong>
+          </div>
+          <div>
+            <span class="legend-dot gray"></span>
+            <span>Registros</span>
+            <strong>{{ melhorLinha?.registros ?? 0 }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="integration-note">
+        <span class="status-dot"></span>
+        {{ carregando ? 'Consultando API' : totalRegistros + ' registros de produção analisados' }}
+      </div>
+    </article>
+
+  </section>
+
+  <section class="panel history-panel">
+    <div class="panel-heading history-heading">
+      <div>
+        <span class="section-tag">COMPARATIVO</span>
+        <h2>Desempenho por linha</h2>
+        <p>Compare volume produzido, produtividade e qualidade.</p>
+      </div>
+
+      <span class="record-counter">{{ comparativoLinhas.length }} linhas</span>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>LINHA DE PRODUÇÃO</th>
+            <th>PRODUZIDO</th>
+            <th>DEFEITUOSO</th>
+            <th>PRODUTIVIDADE</th>
+            <th>TAXA DE DEFEITOS</th>
+            <th>REGISTROS</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngIf="carregando">
+            <td colspan="6" class="results-table-message">Carregando comparativos...</td>
+          </tr>
+
+          <tr *ngIf="!carregando && comparativoLinhas.length === 0">
+            <td colspan="6">
+              <div class="empty-state">
+                <div class="empty-icon">▤</div>
+                <strong>Nenhuma linha cadastrada</strong>
+                <span>Cadastre linhas de produção para visualizar os comparativos.</span>
+              </div>
+            </td>
+          </tr>
+
+          <tr *ngFor="let linha of comparativoLinhas">
+            <td><strong class="result-simulation-name">{{ linha.nome }}</strong></td>
+            <td>{{ linha.produzido | number }}</td>
+            <td>{{ linha.defeituoso | number }}</td>
+            <td>{{ linha.produtividade | number:'1.1-2' }} peças/h</td>
+            <td>{{ linha.taxaDefeitos | number:'1.1-2' }}%</td>
+            <td>{{ linha.registros }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel history-panel">
+    <div class="panel-heading history-heading">
+      <div>
+        <span class="section-tag">RANKING</span>
+        <h2>Produtividade das linhas</h2>
+        <p>Classificação das linhas com base nas peças produzidas por hora.</p>
+      </div>
+    </div>
+
+    <div class="ranking-list" *ngIf="!carregando && rankingProdutividade.length > 0">
+      <div class="ranking-item" *ngFor="let linha of rankingProdutividade; let i = index">
+        <div class="ranking-position">{{ i + 1 }}</div>
+        <div class="ranking-info">
+          <strong>{{ linha.nome }}</strong>
+          <span>{{ linha.produzido | number }} peças produzidas</span>
+        </div>
+        <div class="ranking-value">
+          <strong>{{ linha.produtividade | number:'1.1-2' }}</strong>
+          <span>peças/h</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="empty-state" *ngIf="!carregando && rankingProdutividade.length === 0">
+      <div class="empty-icon">◈</div>
+      <strong>Ranking indisponível</strong>
+      <span>Registre produção com tempo maior que zero para calcular a produtividade.</span>
+    </div>
+  </section>
+
+  <section class="bottom-grid">
+    <article class="info-card">
+      <div class="info-icon">◈</div>
+      <div>
+        <h3>Indicador de produtividade</h3>
+        <p>Calculado pela divisão da quantidade produzida pelo tempo de produção em horas. Permite comparar o ritmo produtivo das linhas.</p>
+      </div>
+    </article>
+
+    <article class="info-card">
+      <div class="info-icon">▥</div>
+      <div>
+        <h3>Indicador de qualidade</h3>
+        <p>Calculado pela proporção de peças defeituosas em relação à quantidade produzida. Ajuda a identificar linhas que precisam de atenção.</p>
+      </div>
+    </article>
+  </section>
+
+</div>
+  <section class="panel history-panel">
+    <div class="panel-heading history-heading">
+      <div>
+        <span class="section-tag">SIMULAÇÕES</span>
+        <h2>Resultados das Simulações</h2>
+        <p>Indicadores calculados a partir das simulações executadas.</p>
+      </div>
+      <span class="record-counter">
+        {{ resultadosSimulacao.length }} resultados
+      </span>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>CENÁRIO</th>
+            <th>PRODUZIDO</th>
+            <th>PRODUTIVIDADE</th>
+            <th>EFICIÊNCIA</th>
+            <th>TEMPO MÉDIO</th>
+            <th>DATA</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngIf="carregando">
+            <td colspan="6" class="results-table-message">
+              Carregando resultados das simulações...
+            </td>
+          </tr>
+
+          <tr *ngIf="!carregando && resultadosSimulacao.length === 0">
+            <td colspan="6">
+              <div class="empty-state">
+                <div class="empty-icon">◈</div>
+                <strong>Nenhum resultado disponível</strong>
+                <span>Execute uma simulação para visualizar seus indicadores.</span>
+              </div>
+            </td>
+          </tr>
+
+          <tr *ngFor="let resultado of resultadosSimulacao">
+            <td>
+              <strong class="result-simulation-name">
+                {{ resultado.simulacao?.nome || 'Simulação #' + resultado.simulacaoId }}
+              </strong>
+            </td>
+            <td>{{ resultado.totalProduzido | number }}</td>
+            <td>{{ resultado.produtividade | number:'1.1-2' }} peças/h</td>
+            <td>{{ resultado.eficiencia | number:'1.1-2' }}%</td>
+            <td>{{ resultado.tempoMedioProducao | number:'1.1-2' }} min</td>
+            <td>{{ dataResultado(resultado.dataRegistro) }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="integration-note" *ngIf="!carregando && resultadosSimulacao.length > 0">
+      <span class="status-dot"></span>
+      Resultados carregados diretamente da API FactoryTwin.
+    </div>
+  </section>

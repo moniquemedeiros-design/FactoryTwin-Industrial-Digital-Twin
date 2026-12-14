@@ -1,0 +1,319 @@
+<div class="optimization-page">
+
+  <section class="page-heading">
+    <div>
+      <span class="section-tag">INTELIGÊNCIA INDUSTRIAL</span>
+      <h1>Otimização de Produção</h1>
+      <p>Analise oportunidades e acompanhe indicadores reais do processo produtivo.</p>
+    </div>
+
+    <div class="system-indicator">
+      <span class="status-dot"></span>
+      {{ carregando ? 'Carregando dados' : 'Módulo de otimização' }}
+    </div>
+  </section>
+
+  <div class="optimization-feedback error-feedback" *ngIf="erro">
+    {{ erro }}
+  </div>
+
+  <div class="optimization-feedback info-feedback" *ngIf="aviso">
+    {{ aviso }}
+  </div>
+
+  <section class="kpi-grid">
+
+    <article class="kpi-card">
+      <div class="kpi-top">
+        <span>Históricos analisados</span>
+        <div class="kpi-icon">◈</div>
+      </div>
+      <strong>{{ carregando ? '—' : totalRegistros }}</strong>
+      <small>Registros da linha selecionada</small>
+    </article>
+
+    <article class="kpi-card">
+      <div class="kpi-top">
+        <span>Taxa de defeitos</span>
+        <div class="kpi-icon">↗</div>
+      </div>
+      <strong>{{ carregando ? '—' : (taxaDefeitosObservada | number:'1.1-2') }} <small>%</small></strong>
+      <small>Calculada pelos históricos</small>
+    </article>
+
+    <article class="kpi-card">
+      <div class="kpi-top">
+        <span>Produção registrada</span>
+        <div class="kpi-icon">▤</div>
+      </div>
+      <strong>{{ carregando ? '—' : (totalProduzido | number) }}</strong>
+      <small>Unidades produzidas</small>
+    </article>
+
+    <article class="kpi-card">
+      <div class="kpi-top">
+        <span>Oportunidades identificadas</span>
+        <div class="kpi-icon">⌕</div>
+      </div>
+      <strong>{{ carregando ? '—' : totalOportunidades }}</strong>
+      <small>{{ analiseExecutada ? 'Nesta análise' : 'Aguardando análise' }}</small>
+    </article>
+
+  </section>
+
+  <section class="analysis-grid">
+
+    <article class="panel optimization-panel">
+      <div class="panel-heading">
+        <div>
+          <span class="section-tag">ANÁLISE DE PROCESSOS</span>
+          <h2>Central de otimização</h2>
+          <p>Selecione uma linha e analise os dados registrados.</p>
+        </div>
+        <div class="panel-icon">⚙</div>
+      </div>
+
+      <div class="configuration-area">
+
+        <div class="form-group">
+          <label for="optimization-line">Linha de produção</label>
+          <select
+            id="optimization-line"
+            [(ngModel)]="linhaSelecionadaId"
+            [disabled]="carregando || linhas.length === 0"
+            (ngModelChange)="analiseExecutada = false; oportunidades = []">
+            <option [ngValue]="null">Selecione uma linha de produção</option>
+            <option *ngFor="let linha of linhas" [ngValue]="linha.id">
+              {{ linha.nome }}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="optimization-type">Tipo de análise</label>
+          <select
+            id="optimization-type"
+            [(ngModel)]="tipoAnalise"
+            [disabled]="carregando">
+            <option>Produtividade</option>
+            <option>Eficiência</option>
+            <option>Tempo de produção</option>
+            <option>Qualidade</option>
+            <option>Desempenho geral</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="optimization-description">Descrição da análise</label>
+          <textarea
+            id="optimization-description"
+            rows="4"
+            [(ngModel)]="descricaoAnalise"
+            placeholder="Descreva o objetivo da análise...">
+          </textarea>
+        </div>
+
+        <div class="configuration-footer">
+          <span class="pending-message">
+            <span class="status-dot"></span>
+            Análise baseada nos dados cadastrados
+          </span>
+          <button
+            type="button"
+            [disabled]="carregando || analisando || linhas.length === 0"
+            (click)="analisar()">
+            {{ analisando ? 'Analisando...' : 'Iniciar análise' }}
+            <span>→</span>
+          </button>
+        </div>
+
+      </div>
+    </article>
+
+    <article class="panel opportunities-panel">
+      <div class="panel-heading">
+        <div>
+          <span class="section-tag">INTELIGÊNCIA</span>
+          <h2>Oportunidades de melhoria</h2>
+          <p>Observações identificadas a partir dos históricos.</p>
+        </div>
+        <div class="panel-icon">✧</div>
+      </div>
+
+      <div class="opportunity-list" *ngIf="analiseExecutada && oportunidades.length > 0">
+        <div class="opportunity-item" *ngFor="let oportunidade of oportunidades">
+          <div class="opportunity-icon blue">↗</div>
+          <div class="opportunity-info">
+            <strong>{{ oportunidade.titulo }}</strong>
+            <span>{{ oportunidade.descricao }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="opportunity-empty" *ngIf="!analiseExecutada">
+        <div class="empty-icon">⌕</div>
+        <strong>Aguardando análise</strong>
+        <span>Selecione uma linha e clique em Iniciar análise para consultar os indicadores.</span>
+      </div>
+
+      <div class="opportunity-empty" *ngIf="analiseExecutada && oportunidades.length === 0">
+        <div class="empty-icon">◈</div>
+        <strong>Nenhuma oportunidade identificada</strong>
+        <span>Não foram encontrados pontos de atenção nos dados consultados.</span>
+      </div>
+
+      <div class="opportunity-note">
+        <span class="status-dot"></span>
+        Análise indicativa; não altera os dados da produção.
+      </div>
+    </article>
+
+  </section>
+
+  <section class="panel comparison-panel">
+    <div class="panel-heading">
+      <div>
+        <span class="section-tag">INDICADORES</span>
+        <h2>Dados observados e parâmetros cadastrados</h2>
+        <p>Informações disponíveis para {{ nomeLinhaSelecionada }}.</p>
+      </div>
+      <span class="comparison-badge">Dados da API</span>
+    </div>
+
+    <div class="comparison-grid">
+
+      <div class="comparison-column">
+        <div class="comparison-title">
+          <span class="comparison-marker before"></span>
+          Dados observados
+        </div>
+
+        <div class="comparison-metric">
+          <span>Produção total</span>
+          <strong>{{ totalProduzido | number }}</strong>
+        </div>
+        <div class="comparison-metric">
+          <span>Unidades defeituosas</span>
+          <strong>{{ totalDefeituoso | number }}</strong>
+        </div>
+        <div class="comparison-metric">
+          <span>Tempo total</span>
+          <strong>{{ tempoTotal | number:'1.1-2' }} min</strong>
+        </div>
+        <div class="comparison-metric">
+          <span>Tempo médio por registro</span>
+          <strong>{{ tempoMedioRegistro | number:'1.1-2' }} min</strong>
+        </div>
+        <div class="comparison-metric">
+          <span>Produtividade observada</span>
+          <strong>{{ produtividadeObservada | number:'1.1-2' }} un/h</strong>
+        </div>
+
+        <div class="comparison-metric" *ngIf="parametroAtual">
+          <span>Atingimento da meta</span>
+          <strong>{{ percentualMeta | number:'1.1-2' }}%</strong>
+        </div>
+
+        <div class="comparison-metric" *ngIf="parametroAtual">
+          <span>Tempo disponível utilizado</span>
+          <strong>{{ percentualTempoUtilizado | number:'1.1-2' }}%</strong>
+        </div>
+      </div>
+
+      <div class="comparison-divider">
+        <span>VS</span>
+      </div>
+
+      <div class="comparison-column">
+        <div class="comparison-title">
+          <span class="comparison-marker after"></span>
+          Parâmetros cadastrados
+        </div>
+
+        <ng-container *ngIf="parametroAtual; else semParametros">
+          <div class="comparison-metric">
+            <span>Meta de produção</span>
+            <strong>{{ parametroAtual.metaProducao | number }}</strong>
+          </div>
+          <div class="comparison-metric">
+            <span>Taxa de defeitos configurada</span>
+            <strong>{{ parametroAtual.taxaDefeitos | number:'1.1-2' }}%</strong>
+          </div>
+          <div class="comparison-metric">
+            <span>Tempo disponível</span>
+            <strong>{{ parametroAtual.tempoDisponivelMinutos | number }} min</strong>
+          </div>
+          <div class="comparison-metric">
+            <span>Disponibilidade</span>
+            <strong>{{ parametroAtual.disponibilidade | number:'1.1-2' }}%</strong>
+          </div>
+        </ng-container>
+
+        <ng-template #semParametros>
+          <div class="parameter-empty">
+            Não existem parâmetros cadastrados para esta linha.
+          </div>
+        </ng-template>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="panel history-panel">
+    <div class="panel-heading history-heading">
+      <div>
+        <span class="section-tag">REGISTROS</span>
+        <h2>Histórico de produção analisado</h2>
+        <p>Registros reais da linha de produção selecionada.</p>
+      </div>
+
+      <span class="record-counter">{{ totalRegistros }} registros</span>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>LINHA DE PRODUÇÃO</th>
+            <th>PRODUZIDO</th>
+            <th>DEFEITUOSAS</th>
+            <th>TEMPO</th>
+            <th>TAXA DE DEFEITOS</th>
+            <th>DATA</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngIf="carregando">
+            <td colspan="6" class="optimization-table-message">Carregando históricos...</td>
+          </tr>
+
+          <tr *ngIf="!carregando && historicosFiltrados.length === 0">
+            <td colspan="6">
+              <div class="empty-state">
+                <div class="empty-icon">◈</div>
+                <strong>Nenhum histórico encontrado</strong>
+                <span>Cadastre registros de produção para visualizar os dados desta linha.</span>
+              </div>
+            </td>
+          </tr>
+
+          <tr *ngFor="let item of historicosFiltrados">
+            <td>{{ item.linhaProducao?.nome || nomeLinhaSelecionada }}</td>
+            <td>{{ item.quantidadeProduzida | number }}</td>
+            <td>{{ item.quantidadeDefeituosa | number }}</td>
+            <td>{{ item.tempoProducaoMinutos | number:'1.1-2' }} min</td>
+            <td>
+              {{
+                item.quantidadeProduzida > 0
+                  ? (item.quantidadeDefeituosa / item.quantidadeProduzida * 100 | number:'1.1-2') + '%'
+                  : '—'
+              }}
+            </td>
+            <td>{{ item.dataRegistro | date:'dd/MM/yyyy HH:mm' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</div>

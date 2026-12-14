@@ -1,0 +1,294 @@
+<div class="parameters-page">
+
+  <section class="page-heading">
+    <div>
+      <span class="section-tag">CONFIGURAÇÃO INDUSTRIAL</span>
+      <h1>Parâmetros de Produção</h1>
+      <p>Configure metas e limites para acompanhar o desempenho das linhas de produção.</p>
+    </div>
+
+    <div class="system-indicator">
+      <span class="status-dot"></span>
+      {{ carregando ? 'Carregando dados' : 'Parâmetros de produção' }}
+    </div>
+  </section>
+
+  <div class="parameters-feedback error-feedback" *ngIf="erro">
+    {{ erro }}
+  </div>
+
+  <div class="parameters-feedback success-feedback" *ngIf="sucesso">
+    {{ sucesso }}
+  </div>
+
+  <section class="kpi-grid">
+
+    <article class="kpi-card">
+      <div class="kpi-top">
+        <span>Parâmetros cadastrados</span>
+        <div class="kpi-icon">◈</div>
+      </div>
+      <strong>{{ carregando ? '—' : totalParametros }}</strong>
+      <small>Configurações registradas</small>
+    </article>
+
+    <article class="kpi-card">
+      <div class="kpi-top">
+        <span>Linhas de produção</span>
+        <div class="kpi-icon">⚙</div>
+      </div>
+      <strong>{{ carregando ? '—' : linhas.length }}</strong>
+      <small>Linhas disponíveis no sistema</small>
+    </article>
+
+    <article class="kpi-card">
+      <div class="kpi-top">
+        <span>Linhas sem parâmetros</span>
+        <div class="kpi-icon">⌕</div>
+      </div>
+      <strong>{{ carregando ? '—' : linhasSemParametros }}</strong>
+      <small>Aguardando configuração</small>
+    </article>
+
+  </section>
+
+  <section class="parameters-grid">
+
+    <article class="panel form-panel">
+      <div class="panel-heading">
+        <div>
+          <span class="section-tag">CONFIGURAÇÃO</span>
+          <h2>{{ parametroEditandoId !== null ? 'Editar parâmetros' : 'Novo conjunto de parâmetros' }}</h2>
+          <p>Defina os valores esperados para a linha selecionada.</p>
+        </div>
+        <div class="panel-icon">⚙</div>
+      </div>
+
+      <form class="parameter-form" (ngSubmit)="salvar()">
+
+        <div class="form-group">
+          <label for="parameter-line">Linha de produção</label>
+          <select
+            id="parameter-line"
+            name="linhaProducaoId"
+            [(ngModel)]="formulario.linhaProducaoId"
+            [disabled]="carregando || salvando || linhasDisponiveis.length === 0"
+            required>
+            <option [ngValue]="null">Selecione uma linha</option>
+            <option *ngFor="let linha of linhasDisponiveis" [ngValue]="linha.id">
+              {{ linha.nome }}
+            </option>
+          </select>
+          <small *ngIf="linhasDisponiveis.length === 0 && !carregando">
+            Todas as linhas já possuem parâmetros cadastrados.
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="parameter-target">Meta de produção</label>
+          <input
+            id="parameter-target"
+            name="metaProducao"
+            type="number"
+            min="1"
+            max="100000"
+            step="1"
+            [(ngModel)]="formulario.metaProducao"
+            [disabled]="salvando"
+            required>
+          <small>Quantidade esperada de unidades produzidas.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="parameter-time">Tempo disponível</label>
+          <input
+            id="parameter-time"
+            name="tempoDisponivelMinutos"
+            type="number"
+            min="1"
+            max="1440"
+            step="1"
+            [(ngModel)]="formulario.tempoDisponivelMinutos"
+            [disabled]="salvando"
+            required>
+          <small>Tempo disponível para produção, em minutos.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="parameter-defects">Taxa máxima de defeitos (%)</label>
+          <input
+            id="parameter-defects"
+            name="taxaDefeitos"
+            type="number"
+            min="0"
+            max="100"
+            step="0.01"
+            [(ngModel)]="formulario.taxaDefeitos"
+            [disabled]="salvando"
+            required>
+          <small>Limite percentual de unidades defeituosas esperado.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="parameter-availability">Disponibilidade planejada (%)</label>
+          <input
+            id="parameter-availability"
+            name="disponibilidade"
+            type="number"
+            min="0"
+            max="100"
+            step="0.01"
+            [(ngModel)]="formulario.disponibilidade"
+            [disabled]="salvando"
+            required>
+          <small>Percentual de disponibilidade planejada.</small>
+        </div>
+
+        <div class="form-actions">
+          <button
+            class="save-button"
+            type="submit"
+            [disabled]="salvando || carregando || !linhasDisponiveis.length && parametroEditandoId === null">
+            {{ salvando ? 'Salvando...' : parametroEditandoId !== null ? 'Salvar alterações' : 'Cadastrar parâmetros' }}
+            <span>→</span>
+          </button>
+
+          <button
+            *ngIf="parametroEditandoId !== null"
+            class="cancel-button"
+            type="button"
+            (click)="cancelarEdicao()"
+            [disabled]="salvando">
+            Cancelar
+          </button>
+        </div>
+
+      </form>
+    </article>
+
+    <article class="panel information-panel">
+      <div class="panel-heading">
+        <div>
+          <span class="section-tag">ORIENTAÇÕES</span>
+          <h2>Sobre os parâmetros</h2>
+          <p>Entenda como cada configuração será utilizada.</p>
+        </div>
+        <div class="panel-icon">✧</div>
+      </div>
+
+      <div class="parameter-explanation">
+        <div class="explanation-item">
+          <span class="explanation-icon">▤</span>
+          <div>
+            <strong>Meta de produção</strong>
+            <p>Serve como referência para comparar a quantidade produzida com o volume planejado.</p>
+          </div>
+        </div>
+
+        <div class="explanation-item">
+          <span class="explanation-icon">◷</span>
+          <div>
+            <strong>Tempo disponível</strong>
+            <p>Permite comparar o tempo registrado nos históricos com o tempo planejado.</p>
+          </div>
+        </div>
+
+        <div class="explanation-item">
+          <span class="explanation-icon">↗</span>
+          <div>
+            <strong>Taxa de defeitos</strong>
+            <p>Define o limite de defeitos esperado para apoiar a análise da qualidade.</p>
+          </div>
+        </div>
+
+        <div class="explanation-item">
+          <span class="explanation-icon">◈</span>
+          <div>
+            <strong>Disponibilidade</strong>
+            <p>Representa o percentual planejado de disponibilidade da linha de produção.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="information-note">
+        <span class="status-dot"></span>
+        Os parâmetros são referências de planejamento. Não alteram automaticamente os registros reais da produção.
+      </div>
+    </article>
+
+  </section>
+
+  <section class="panel records-panel">
+    <div class="panel-heading">
+      <div>
+        <span class="section-tag">GERENCIAMENTO</span>
+        <h2>Parâmetros cadastrados</h2>
+        <p>Consulte, edite ou remova as configurações das linhas.</p>
+      </div>
+
+      <span class="record-counter">{{ totalParametros }} registros</span>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>LINHA DE PRODUÇÃO</th>
+            <th>META</th>
+            <th>TEMPO DISPONÍVEL</th>
+            <th>TAXA DE DEFEITOS</th>
+            <th>DISPONIBILIDADE</th>
+            <th>ATUALIZAÇÃO</th>
+            <th>AÇÕES</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngIf="carregando">
+            <td colspan="7" class="table-message">Carregando parâmetros...</td>
+          </tr>
+
+          <tr *ngIf="!carregando && parametros.length === 0">
+            <td colspan="7">
+              <div class="empty-state">
+                <div class="empty-icon">◈</div>
+                <strong>Nenhum parâmetro cadastrado</strong>
+                <span>Utilize o formulário para configurar a primeira linha de produção.</span>
+              </div>
+            </td>
+          </tr>
+
+          <tr *ngFor="let parametro of parametros">
+            <td>{{ nomeLinha(parametro) }}</td>
+            <td>{{ parametro.metaProducao | number }}</td>
+            <td>{{ parametro.tempoDisponivelMinutos | number }} min</td>
+            <td>{{ parametro.taxaDefeitos | number:'1.1-2' }}%</td>
+            <td>{{ parametro.disponibilidade | number:'1.1-2' }}%</td>
+            <td>
+              {{ parametro.dataAtualizacao ? (parametro.dataAtualizacao | date:'dd/MM/yyyy') : '—' }}
+            </td>
+            <td>
+              <div class="table-actions">
+                <button
+                  type="button"
+                  class="edit-button"
+                  (click)="editar(parametro)"
+                  title="Editar parâmetros">
+                  Editar
+                </button>
+                <button
+                  type="button"
+                  class="delete-button"
+                  (click)="excluir(parametro)"
+                  title="Excluir parâmetros">
+                  Excluir
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</div>

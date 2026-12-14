@@ -1,0 +1,351 @@
+<main class="production-page">
+
+  <section class="page-heading">
+    <div>
+      <span class="eyebrow">FACTORYTWIN / OPERAÇÃO</span>
+      <h1>Linhas de Produção</h1>
+      <p>Gerencie linhas, estações e equipamentos industriais.</p>
+    </div>
+
+    <button class="primary-button" type="button" (click)="abrirCadastro()">
+      <span>＋</span> Nova linha
+    </button>
+  </section>
+
+  <div class="feedback-message success-message" *ngIf="mensagem">
+    {{ mensagem }}
+  </div>
+
+  <div class="feedback-message error-message" *ngIf="erro">
+    {{ erro }}
+  </div>
+
+  <section class="summary-grid">
+    <article class="summary-card">
+      <div class="summary-icon blue">▥</div>
+      <div>
+        <span>Total de linhas</span>
+        <strong>{{ carregando ? '—' : linhas.length }}</strong>
+        <small>Linhas cadastradas</small>
+      </div>
+    </article>
+
+    <article class="summary-card">
+      <div class="summary-icon cyan">▦</div>
+      <div>
+        <span>Total de estações</span>
+        <strong>{{ carregando ? '—' : totalEstacoes }}</strong>
+        <small>Estações cadastradas</small>
+      </div>
+    </article>
+
+    <article class="summary-card">
+      <div class="summary-icon purple">⚙</div>
+      <div>
+        <span>Total de máquinas</span>
+        <strong>{{ carregando ? '—' : totalMaquinas }}</strong>
+        <small>Equipamentos cadastrados</small>
+      </div>
+    </article>
+
+    <article class="summary-card">
+      <div class="summary-icon green">◉</div>
+      <div>
+        <span>Linhas ativas</span>
+        <strong>{{ carregando ? '—' : linhasAtivas }}</strong>
+        <small>Em operação</small>
+      </div>
+    </article>
+  </section>
+
+  <section class="content-panel">
+    <div class="panel-heading">
+      <div>
+        <h2>Linhas cadastradas</h2>
+        <p>Visualize e gerencie a estrutura produtiva.</p>
+      </div>
+      <span class="waiting-label">
+        {{ carregando ? 'CARREGANDO API' : 'DADOS DO BACKEND' }}
+      </span>
+    </div>
+
+    <div class="toolbar">
+      <label class="search-box">
+        <span>⌕</span>
+        <input
+          type="search"
+          placeholder="Pesquisar linha de produção..."
+          [(ngModel)]="pesquisa">
+      </label>
+
+      <select [(ngModel)]="filtroSituacao">
+        <option value="todas">Todas as situações</option>
+        <option value="ativas">Ativas</option>
+        <option value="inativas">Inativas</option>
+      </select>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>LINHA DE PRODUÇÃO</th>
+            <th>DESCRIÇÃO</th>
+            <th>ESTAÇÕES</th>
+            <th>SITUAÇÃO</th>
+            <th>DATA DE CRIAÇÃO</th>
+            <th>AÇÕES</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngIf="carregando">
+            <td colspan="6" class="table-message">Carregando linhas...</td>
+          </tr>
+
+          <tr *ngIf="!carregando && linhasFiltradas.length === 0">
+            <td colspan="6">
+              <div class="empty-state">
+                <span class="empty-icon">▥</span>
+                <strong>Nenhuma linha para exibir</strong>
+                <p>Não foram encontradas linhas com os filtros selecionados.</p>
+              </div>
+            </td>
+          </tr>
+
+          <tr *ngFor="let linha of linhasFiltradas">
+            <td><strong class="table-name">{{ linha.nome }}</strong></td>
+            <td>{{ linha.descricao || '—' }}</td>
+            <td>{{ quantidadeEstacoes(linha.id) }}</td>
+            <td>
+              <span class="situation-tag" [class.active]="linha.ativa" [class.inactive]="!linha.ativa">
+                {{ linha.ativa ? 'Ativa' : 'Inativa' }}
+              </span>
+            </td>
+            <td>{{ linha.dataCriacao | date:'dd/MM/yyyy' }}</td>
+            <td>
+              <div class="table-actions">
+                <button type="button" (click)="editarLinha(linha)" title="Editar linha">Editar</button>
+                <button type="button" class="delete-action" (click)="excluirLinha(linha)" title="Excluir linha">Excluir</button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="content-panel stations-panel">
+    <div class="panel-heading">
+      <div>
+        <h2>Estrutura das estações</h2>
+        <p>Organização das estações e máquinas por linha.</p>
+      </div>
+      <button type="button" class="primary-button" (click)="linhas.length ? abrirCadastroEstacao(linhas[0].id) : null" [disabled]="linhas.length === 0">
+        <span>＋</span> Nova estação
+      </button>
+    </div>
+
+    <div class="empty-state compact-empty" *ngIf="!carregando && linhas.length === 0">
+      <span class="empty-icon">⚙</span>
+      <strong>Cadastre uma linha primeiro</strong>
+      <p>Depois será possível adicionar estações e máquinas.</p>
+    </div>
+
+    <div class="structure-list" *ngIf="!carregando && linhas.length > 0">
+      <article class="structure-line" *ngFor="let linha of linhas">
+        <div class="structure-line-heading">
+          <h3>{{ linha.nome }}</h3>
+        </div>
+
+        <div class="station-card" *ngFor="let estacao of estacoesDaLinha(linha.id)">
+          <div class="station-heading">
+            <div>
+              <strong>{{ estacao.nome }}</strong>
+              <small>{{ estacao.descricao || 'Estação de produção' }}</small>
+            </div>
+            <div class="station-actions">
+              <span class="situation-tag" [class.active]="estacao.ativa" [class.inactive]="!estacao.ativa">
+                {{ estacao.ativa ? 'Ativa' : 'Inativa' }}
+              </span>
+              <button type="button" class="small-action-button machine-add-button" (click)="abrirCadastroMaquina(estacao.id)">＋ Máquina</button>
+              <button type="button" class="small-action-button edit-action" (click)="editarEstacao(estacao)">Editar</button>
+              <button type="button" class="small-action-button delete-action" (click)="excluirEstacao(estacao)">Excluir</button>
+            </div>
+          </div>
+
+          <div class="machine-list" *ngIf="maquinasDaEstacao(estacao.id).length > 0">
+            <div class="machine-row" *ngFor="let maquina of maquinasDaEstacao(estacao.id)">
+              <span>⚙ {{ maquina.nome }}</span>
+              <small>{{ maquina.modelo || 'Modelo não informado' }}</small>
+              <span class="machine-status" [ngClass]="classeStatus(maquina.status)">
+                {{ maquina.status }}
+              </span>
+              <div class="machine-actions">
+                <button type="button" class="small-action-button edit-action" (click)="editarMaquina(maquina)">Editar</button>
+                <button type="button" class="small-action-button delete-action" (click)="excluirMaquina(maquina)">Excluir</button>
+              </div>
+            </div>
+          </div>
+
+          <p class="no-machine" *ngIf="maquinasDaEstacao(estacao.id).length === 0">
+            Nenhuma máquina vinculada a esta estação.
+          </p>
+        </div>
+
+        <p class="no-station" *ngIf="estacoesDaLinha(linha.id).length === 0">
+          Nenhuma estação vinculada a esta linha.
+        </p>
+      </article>
+    </div>
+
+    <section #formularioEstacao class="content-panel form-panel nested-form" *ngIf="estacaoFormularioAberto">
+      <div class="panel-heading">
+        <div>
+          <h2>{{ editandoEstacao ? 'Editar estação' : 'Cadastrar estação' }}</h2>
+          <p>Informe os dados da estação de produção.</p>
+        </div>
+        <button type="button" class="close-form" (click)="fecharFormularioEstacao()">Fechar</button>
+      </div>
+
+      <form class="line-form" (ngSubmit)="salvarEstacao()">
+        <label>
+          Nome da estação
+          <input #campoNomeEstacao type="text" name="nomeEstacao" maxlength="100" required [(ngModel)]="estacaoFormulario.nome" placeholder="Ex.: Estação de montagem">
+        </label>
+
+        <label>
+          Linha de produção
+          <select name="linhaEstacao" required [(ngModel)]="estacaoFormulario.linhaProducaoId">
+            <option [ngValue]="0" disabled>Selecione uma linha</option>
+            <option *ngFor="let linha of linhas" [ngValue]="linha.id">{{ linha.nome }}</option>
+          </select>
+        </label>
+
+        <label>
+          Descrição
+          <input type="text" name="descricaoEstacao" maxlength="300" [(ngModel)]="estacaoFormulario.descricao" placeholder="Descrição da estação">
+        </label>
+
+        <label class="active-checkbox">
+          <input type="checkbox" name="ativaEstacao" [(ngModel)]="estacaoFormulario.ativa">
+          Estação ativa
+        </label>
+
+        <div class="form-actions">
+          <button type="button" class="cancel-button" (click)="fecharFormularioEstacao()">Cancelar</button>
+          <button type="submit" class="primary-button" [disabled]="salvando">
+            {{ salvando ? 'Salvando...' : (editandoEstacao ? 'Salvar alterações' : 'Cadastrar estação') }}
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section #formularioMaquina class="content-panel form-panel nested-form" *ngIf="maquinaFormularioAberto">
+      <div class="panel-heading">
+        <div>
+          <h2>{{ editandoMaquina ? 'Editar máquina' : 'Cadastrar máquina' }}</h2>
+          <p>Informe os dados do equipamento industrial.</p>
+        </div>
+        <button type="button" class="close-form" (click)="fecharFormularioMaquina()">Fechar</button>
+      </div>
+
+      <form class="line-form" (ngSubmit)="salvarMaquina()">
+        <label>
+          Nome da máquina
+          <input #campoNomeMaquina type="text" name="nomeMaquina" maxlength="100" required [(ngModel)]="maquinaFormulario.nome" placeholder="Ex.: Esteira transportadora">
+        </label>
+
+        <label>
+          Estação
+          <select name="estacaoMaquina" required [(ngModel)]="maquinaFormulario.estacaoId">
+            <option [ngValue]="0" disabled>Selecione uma estação</option>
+            <option *ngFor="let estacao of estacoes" [ngValue]="estacao.id">{{ estacao.nome }}</option>
+          </select>
+        </label>
+
+        <label>
+          Modelo
+          <input type="text" name="modeloMaquina" maxlength="100" [(ngModel)]="maquinaFormulario.modelo" placeholder="Modelo do equipamento">
+        </label>
+
+        <label>
+          Fabricante
+          <input type="text" name="fabricanteMaquina" maxlength="100" [(ngModel)]="maquinaFormulario.fabricante" placeholder="Fabricante">
+        </label>
+
+        <label>
+          Status
+          <select name="statusMaquina" [(ngModel)]="maquinaFormulario.status">
+            <option value="Operacional">Operacional</option>
+            <option value="Em manutenção">Em manutenção</option>
+            <option value="Parada">Parada</option>
+            <option value="Desligada">Desligada</option>
+          </select>
+        </label>
+
+        <div class="form-actions">
+          <button type="button" class="cancel-button" (click)="fecharFormularioMaquina()">Cancelar</button>
+          <button type="submit" class="primary-button" [disabled]="salvando">
+            {{ salvando ? 'Salvando...' : (editandoMaquina ? 'Salvar alterações' : 'Cadastrar máquina') }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </section>
+
+  <section #formularioLinha class="content-panel form-panel" *ngIf="formularioAberto">
+    <div class="panel-heading">
+      <div>
+        <h2>{{ editando ? 'Editar linha de produção' : 'Cadastrar nova linha' }}</h2>
+        <p>Preencha as informações da linha.</p>
+      </div>
+      <button type="button" class="close-form" (click)="fecharFormulario()">Fechar</button>
+    </div>
+
+    <form class="line-form" (ngSubmit)="salvarLinha()">
+      <label>
+        Nome da linha
+        <input
+          #campoNomeLinha
+          type="text"
+          name="nome"
+          maxlength="100"
+          required
+          [(ngModel)]="linhaFormulario.nome"
+          placeholder="Ex.: Linha de Montagem 02">
+      </label>
+
+      <label>
+        Descrição
+        <input
+          type="text"
+          name="descricao"
+          maxlength="300"
+          [(ngModel)]="linhaFormulario.descricao"
+          placeholder="Descrição da linha de produção">
+      </label>
+
+      <label class="active-checkbox">
+        <input
+          type="checkbox"
+          name="ativa"
+          [(ngModel)]="linhaFormulario.ativa">
+        Linha ativa
+      </label>
+
+      <div class="form-actions">
+        <button type="button" class="cancel-button" (click)="fecharFormulario()">Cancelar</button>
+        <button type="submit" class="primary-button" [disabled]="salvando">
+          {{ salvando ? 'Salvando...' : (editando ? 'Salvar alterações' : 'Cadastrar linha') }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <footer class="page-note">
+    <span class="note-dot"></span>
+    <span>Gerenciamento de linhas, estações e máquinas do ambiente industrial FactoryTwin.</span>
+  </footer>
+
+</main>
