@@ -21,9 +21,15 @@ export class Login {
   carregando = false;
   mensagemErro = '';
   mostrarSenha = false;
+  avisoPrivacidadeAceito = false;
 
   entrar(): void {
     this.mensagemErro = '';
+
+    if (!this.avisoPrivacidadeAceito) {
+      this.mensagemErro = 'Confirme a leitura do aviso de privacidade para continuar.';
+      return;
+    }
 
     if (!this.email.trim() || !this.senha) {
       this.mensagemErro = 'Preencha o e-mail e a senha.';

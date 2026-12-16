@@ -23,9 +23,15 @@ export class Cadastro {
   carregando = false;
   mensagemErro = '';
   mostrarSenha = false;
+  avisoPrivacidadeAceito = false;
 
   cadastrar(): void {
     this.mensagemErro = '';
+
+    if (!this.avisoPrivacidadeAceito) {
+      this.mensagemErro = 'Confirme a leitura do aviso de privacidade para continuar.';
+      return;
+    }
 
     if (!this.nome.trim() || !this.email.trim() || !this.senha || !this.confirmarSenha) {
       this.mensagemErro = 'Preencha todos os campos.';

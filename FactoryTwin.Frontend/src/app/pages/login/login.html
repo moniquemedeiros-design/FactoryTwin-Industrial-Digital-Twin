@@ -90,10 +90,21 @@
           </div>
         }
 
+        <div class="privacy-confirmation">
+          <label>
+            <input
+              type="checkbox"
+              name="avisoPrivacidadeAceito"
+              [(ngModel)]="avisoPrivacidadeAceito"
+            />
+            Li e compreendi o aviso de privacidade e o tratamento dos meus dados pessoais.
+          </label>
+        </div>
+
         <button
           type="submit"
           class="login-button"
-          [disabled]="carregando"
+          [disabled]="carregando || !avisoPrivacidadeAceito"
         >
           {{ carregando ? 'Entrando...' : 'Entrar na plataforma' }}
           <span>→</span>

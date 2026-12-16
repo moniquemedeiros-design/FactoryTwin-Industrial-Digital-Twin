@@ -217,7 +217,7 @@
   font-weight: 600;
 }
 
-.form-group input {
+.form-group input:not([type="checkbox"]) {
   width: 100%;
   height: 47px;
   padding: 0 15px;
@@ -231,11 +231,11 @@
   box-sizing: border-box;
 }
 
-.form-group input::placeholder {
+.form-group input:not([type="checkbox"])::placeholder {
   color: #62748a;
 }
 
-.form-group input:focus {
+.form-group input:not([type="checkbox"]):focus {
   border-color: #258cff;
   box-shadow: 0 0 0 3px rgba(37, 140, 255, 0.12);
 }
@@ -367,4 +367,32 @@
     flex-direction: column;
     align-items: center;
   }
+}
+
+/* Confirmação do aviso de privacidade */
+.privacy-confirmation {
+  margin: 4px 0 16px;
+  padding: 13px;
+  background: #0b1421;
+  border: 1px solid #293a50;
+  border-radius: 8px;
+}
+
+.privacy-confirmation label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: #aebed1;
+  font-size: 11px;
+  line-height: 1.6;
+  cursor: pointer;
+}
+
+.privacy-confirmation input {
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  margin: 2px 0 0;
+  accent-color: #168fff;
+  cursor: pointer;
 }

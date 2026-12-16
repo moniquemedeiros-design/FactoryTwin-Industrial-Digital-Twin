@@ -199,39 +199,139 @@ Os modelos também utilizam atributos de validação, como `[Required]`, `[Strin
 
 ## 7. API e endpoints
 
-A API utiliza Controllers para disponibilizar as operações do sistema por meio de rotas HTTP.
+A API disponibiliza operações REST por meio de Controllers, utilizando os métodos HTTP GET, POST, PUT e DELETE, conforme a implementação de cada recurso.
 
-Os principais grupos de recursos identificados são:
-
-- Autenticacao;
-- LinhasProducao;
-- Estacoes;
-- Maquinas;
-- ParametrosProducao;
-- Simulacoes;
-- Resultados;
-- HistoricosProducao.
-
-Os Controllers disponibilizam operações de consulta, cadastro, atualização ou exclusão conforme a implementação de cada recurso.
+Os oito Controllers principais disponibilizam 35 endpoints.
 
 ### 7.1 Autenticação
 
-O Controller `AutenticacaoController` disponibiliza:
+O Controller `AutenticacaoController` disponibiliza operações públicas de cadastro e login. Essas rotas não exigem autenticação JWT.
 
 | Método | Rota | Finalidade |
 |---|---|---|
-| POST | `/api/Autenticacao/cadastro` | Cadastro de usuário |
-| POST | `/api/Autenticacao/login` | Autenticação do usuário |
+| POST | `/api/Autenticacao/cadastro` | Cadastrar usuário |
+| POST | `/api/Autenticacao/login` | Autenticar usuário |
 
-O cadastro verifica a existência do e-mail antes de criar o usuário.
+O cadastro retorna `201 Created` quando realizado com sucesso, `409 Conflict` quando o e-mail já está cadastrado e `400 Bad Request` para outras exceções tratadas.
 
-A senha é processada pela classe `PasswordHasher<Usuario>`, que armazena um hash em vez da senha original.
+O login retorna `200 OK` quando as credenciais são válidas e `401 Unauthorized` quando são inválidas ou ocorre uma exceção.
 
-No login, o sistema valida as credenciais e, quando corretas, retorna um token JWT e os dados de resposta do usuário.
+### 7.2 Linhas de produção
+
+Todas as rotas exigem autenticação JWT.
+
+| Método | Rota | Finalidade |
+|---|---|---|
+| GET | `/api/LinhasProducao` | Listar linhas de produção |
+| GET | `/api/LinhasProducao/{id}` | Consultar uma linha |
+| POST | `/api/LinhasProducao` | Cadastrar uma linha |
+| PUT | `/api/LinhasProducao/{id}` | Atualizar uma linha |
+| DELETE | `/api/LinhasProducao/{id}` | Excluir uma linha |
+
+### 7.3 Estações
+
+Todas as rotas exigem autenticação JWT.
+
+| Método | Rota | Finalidade |
+|---|---|---|
+| GET | `/api/Estacoes` | Listar estações |
+| GET | `/api/Estacoes/{id}` | Consultar uma estação |
+| POST | `/api/Estacoes` | Cadastrar uma estação |
+| PUT | `/api/Estacoes/{id}` | Atualizar uma estação |
+| DELETE | `/api/Estacoes/{id}` | Excluir uma estação |
+
+As operações verificam a existência da linha de produção relacionada. A exclusão pode ser impedida quando existem máquinas vinculadas à estação.
+
+### 7.4 Máquinas
+
+Todas as rotas exigem autenticação JWT.
+
+| Método | Rota | Finalidade |
+|---|---|---|
+| GET | `/api/Maquinas` | Listar máquinas |
+| GET | `/api/Maquinas/{id}` | Consultar uma máquina |
+| POST | `/api/Maquinas` | Cadastrar uma máquina |
+| PUT | `/api/Maquinas/{id}` | Atualizar uma máquina |
+| DELETE | `/api/Maquinas/{id}` | Excluir uma máquina |
+
+O cadastro e a atualização verificam a existência da estação relacionada.
+
+### 7.5 Parâmetros de produção
+
+Todas as rotas exigem autenticação JWT.
+
+| Método | Rota | Finalidade |
+|---|---|---|
+| GET | `/api/ParametrosProducao` | Listar parâmetros |
+| GET | `/api/ParametrosProducao/{id}` | Consultar parâmetros |
+| POST | `/api/ParametrosProducao` | Cadastrar parâmetros |
+| PUT | `/api/ParametrosProducao/{id}` | Atualizar parâmetros |
+| DELETE | `/api/ParametrosProducao/{id}` | Excluir parâmetros |
+
+As operações verificam a existência da linha de produção relacionada.
+
+### 7.6 Simulações
+
+Todas as rotas exigem autenticação JWT.
+
+| Método | Rota | Finalidade |
+|---|---|---|
+| GET | `/api/Simulacoes` | Listar simulações |
+| GET | `/api/Simulacoes/{id}` | Consultar uma simulação |
+| POST | `/api/Simulacoes` | Criar uma simulação |
+| PUT | `/api/Simulacoes/{id}` | Atualizar uma simulação |
+| DELETE | `/api/Simulacoes/{id}` | Excluir uma simulação |
+
+O cadastro e a atualização verificam os dados da linha de produção e os parâmetros operacionais associados.
+
+A criação e a atualização também calculam indicadores de resultado, como produtividade, eficiência, tempo médio de produção e total produzido. Esses indicadores são estimativas calculadas a partir dos dados informados, não medições provenientes de sensores em tempo real.
+
+### 7.7 Resultados
+
+Todas as rotas exigem autenticação JWT.
+
+| Método | Rota | Finalidade |
+|---|---|---|
+| GET | `/api/Resultados` | Listar resultados |
+| GET | `/api/Resultados/{id}` | Consultar um resultado |
+| POST | `/api/Resultados` | Cadastrar um resultado |
+| DELETE | `/api/Resultados/{id}` | Excluir um resultado |
+
+O cadastro verifica se a simulação relacionada existe. Este Controller não disponibiliza uma operação PUT própria.
+
+### 7.8 Histórico de produção
+
+Todas as rotas exigem autenticação JWT.
+
+| Método | Rota | Finalidade |
+|---|---|---|
+| GET | `/api/HistoricosProducao` | Listar históricos |
+| GET | `/api/HistoricosProducao/{id}` | Consultar um histórico |
+| POST | `/api/HistoricosProducao` | Registrar um histórico |
+| DELETE | `/api/HistoricosProducao/{id}` | Excluir um histórico |
+
+O cadastro verifica se a linha de produção relacionada existe. Este Controller não disponibiliza uma operação PUT própria.
+
+### 7.9 Respostas HTTP
+
+Entre os códigos HTTP utilizados pelas operações estão:
+
+| Código | Significado |
+|---|---|
+| 200 OK | Requisição realizada com sucesso |
+| 201 Created | Registro criado |
+| 204 No Content | Operação concluída sem conteúdo de resposta |
+| 400 Bad Request | Dados ou referências inválidas |
+| 401 Unauthorized | Autenticação ausente ou inválida |
+| 404 Not Found | Registro não encontrado |
+| 409 Conflict | Conflito, como e-mail já cadastrado |
+
+As respostas efetivas dependem da operação e das condições verificadas por cada Controller.
+
 
 ## 8. Segurança e autenticação
 
-A API utiliza autenticação baseada em JWT.
+A API utiliza autenticação baseada em JSON Web Token (JWT).
 
 O serviço `JwtService` gera tokens assinados com o algoritmo HMAC SHA-256.
 
@@ -241,24 +341,30 @@ O token contém as seguintes informações:
 - Nome;
 - E-mail.
 
-A validade é definida pela configuração `Jwt:ExpiresInMinutes`.
+A validade do token é definida pela configuração `Jwt:ExpiresInMinutes`, utilizando como referência o horário UTC.
 
-A validação do token verifica:
+A API valida:
 
-- Emissor;
-- Audiência;
+- Emissor (`Issuer`);
+- Audiência (`Audience`);
 - Chave de assinatura;
-- Prazo de validade.
+- Prazo de validade do token.
+
+A configuração utiliza `ClockSkew = TimeSpan.Zero`, sem tolerância adicional para a validade do token.
 
 As configurações de segurança são obtidas pelo sistema de configuração do ASP.NET Core. A chave JWT e os dados de conexão não devem ser publicados no repositório.
 
 ### 8.1 Proteção no frontend
 
-O frontend possui um guard de autenticação (`authGuard`), que verifica se o usuário está autenticado antes de acessar as páginas protegidas.
+O frontend possui um guard de autenticação (`authGuard`), que verifica a presença do token no `sessionStorage` antes de permitir o acesso às páginas protegidas.
+
+Essa verificação no frontend não substitui a validação criptográfica do JWT. A autenticação efetiva das requisições protegidas é validada pelo backend.
 
 O interceptor `authInterceptor` procura o token `factorytwin_token` no `sessionStorage` e, quando disponível, adiciona o cabeçalho:
 
 `Authorization: Bearer <token>`
+
+O interceptor está registrado globalmente na configuração do aplicativo Angular por meio de `provideHttpClient` e `withInterceptors`.
 
 As páginas protegidas são:
 
@@ -320,14 +426,14 @@ Não inserir senhas, chaves JWT ou credenciais reais em arquivos versionados.
 Para restaurar dependências e compilar o backend, utilizar:
 
 ```bash
-dotnet restore
-dotnet build
+dotnet restore FactoryTwin.API/FactoryTwin.API.csproj
+dotnet build FactoryTwin.API/FactoryTwin.API.csproj
 ```
 
 Para executar a API:
 
 ```bash
-dotnet run
+dotnet run --project FactoryTwin.API/FactoryTwin.API.csproj
 ```
 
 ### 11.2 Frontend
@@ -375,7 +481,6 @@ Pontos que ainda exigem validação ou evolução:
 - Revisão dos indicadores e fórmulas de desempenho.
 - Revisão dos avisos de tamanho dos arquivos gerados pelo Angular.
 - Validação final dos fluxos e operações de todos os módulos.
-- Conferência da configuração do interceptor no registro global dos providers do Angular.
 
 A aplicação foi validada em ambiente local. A publicação em produção não é considerada concluída nesta documentação.
 

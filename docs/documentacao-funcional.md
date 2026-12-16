@@ -30,7 +30,7 @@ Após a autenticação, o sistema permite acessar as funcionalidades protegidas.
 
 O Dashboard apresenta uma visão geral do desempenho e da operação da fábrica, reunindo indicadores e informações consultadas diretamente na API do FactoryTwin.
 
-A área de indicadores gerais apresenta a produção total, a quantidade de peças defeituosas, a taxa de defeitos, a eficiência média, a produtividade média e a quantidade de máquinas cadastradas.
+A área de indicadores gerais apresenta a produção total, a quantidade de peças defeituosas e a taxa de defeitos, calculadas a partir dos históricos de produção. Também apresenta a eficiência média e a produtividade média, calculadas pela média aritmética dos valores retornados pelo módulo de Resultados, além da quantidade de máquinas cadastradas.
 
 O painel de desempenho da produção exibe um gráfico com os sete registros mais recentes do histórico, permitindo acompanhar as quantidades produzidas.
 
@@ -168,7 +168,7 @@ Os dados são consultados e armazenados por meio da API do FactoryTwin. Os indic
 
 O módulo de Resultados e Indicadores permite acompanhar o desempenho das linhas de produção e consultar os resultados obtidos nas simulações.
 
-Na parte superior, são apresentados indicadores gerais de produtividade, taxa de defeitos, quantidade de linhas cadastradas e número de registros de produção analisados.
+Na parte superior, são apresentados indicadores gerais de produtividade, taxa de defeitos, quantidade de linhas cadastradas e número de registros de produção analisados. A produtividade geral é calculada pela divisão da quantidade total produzida pelo tempo total registrado nos históricos, convertido em horas. A taxa de defeitos corresponde à proporção de unidades defeituosas sobre a produção total.
 
 ### 8.1 Evolução da produção
 
@@ -194,7 +194,7 @@ O módulo de Otimização de Produção permite analisar os dados registrados e 
 
 ### 9.1 Configuração da análise
 
-Para iniciar uma análise, o usuário seleciona uma linha de produção, escolhe o tipo de análise desejado — Produtividade, Eficiência, Tempo de produção, Qualidade ou Desempenho geral — e pode informar uma descrição para contextualizar o objetivo da análise.
+Para iniciar uma análise, o usuário seleciona uma linha de produção e escolhe o tipo desejado — Produtividade, Eficiência, Tempo de produção, Qualidade ou Desempenho geral. A interface também disponibiliza um campo de descrição para contextualização, mas esse conteúdo não interfere no processamento nem nos resultados da análise.
 
 A análise considera os históricos de produção e os parâmetros cadastrados para a linha selecionada. Caso não existam registros de produção para a linha, o sistema apresenta um aviso informativo.
 
@@ -214,4 +214,4 @@ Após a análise, o sistema apresenta observações e pontos de atenção confor
 
 Na análise de eficiência, o sistema informa que o cálculo da eficiência real depende também de dados de capacidade produtiva e períodos de parada das máquinas.
 
-As oportunidades são geradas com base em regras e comparações dos dados disponíveis. O módulo possui caráter analítico e indicativo: não altera automaticamente os registros nem os parâmetros da produção.
+As oportunidades são geradas com base em regras e comparações dos dados disponíveis. A análise considera os históricos da linha selecionada e, quando disponíveis, seus parâmetros cadastrados. O módulo possui caráter analítico e indicativo: não utiliza inteligência artificial preditiva e não altera automaticamente os registros nem os parâmetros da produção.
