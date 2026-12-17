@@ -10,26 +10,41 @@
 
 O FactoryTwin é uma aplicação web voltada à gestão e ao acompanhamento de processos de produção industrial.
 
-O sistema reúne funcionalidades de cadastro e organização de linhas de produção, estações e máquinas, configuração de parâmetros operacionais, execução de simulações, consulta de históricos e análise de resultados.
+O sistema reúne funcionalidades de cadastro e organização de linhas de produção, estações e máquinas, configuração de parâmetros operacionais, registro de simulações, consulta de históricos e análise de resultados.
 
-A solução utiliza uma arquitetura com frontend e backend separados, integrados por uma API REST e conectados a um banco de dados MySQL.
+A solução utiliza uma arquitetura cliente-servidor, composta por frontend Angular, backend ASP.NET Core Web API e banco de dados relacional MySQL.
+
+O projeto está publicado em ambiente de produção, com frontend hospedado no Vercel, backend hospedado no Render e banco de dados hospedado no MonsterASP.
 
 ## 2. Arquitetura do sistema
 
-A aplicação está organizada em três partes principais:
+A aplicação está organizada em três componentes principais:
 
 - **Frontend:** interface web desenvolvida com Angular.
 - **Backend:** API REST desenvolvida com ASP.NET Core.
 - **Banco de dados:** MySQL, acessado pelo backend por meio do Entity Framework Core.
 
-O fluxo geral de comunicação é:
+### 2.1 Fluxo de comunicação
 
-1. O usuário interage com a interface Angular.
-2. O frontend realiza requisições HTTP para a API.
-3. A API recebe e processa as requisições por meio dos Controllers e Services.
-4. Os Repositories realizam operações de persistência utilizando o Entity Framework Core.
-5. O banco MySQL armazena os dados.
-6. A API retorna as respostas para o frontend apresentar as informações.
+1. O usuário acessa a aplicação pelo navegador.
+2. O frontend Angular apresenta as telas e recebe as interações.
+3. O frontend realiza requisições HTTP para a API.
+4. A API recebe e processa as requisições por meio dos Controllers e das demais camadas da aplicação.
+5. O Entity Framework Core realiza as operações de acesso e persistência dos dados.
+6. O banco MySQL armazena as informações.
+7. A API retorna as respostas para o frontend apresentar os resultados ao usuário.
+
+### 2.2 Arquitetura de implantação
+
+O ambiente de produção utiliza os seguintes serviços:
+
+| Componente | Tecnologia/serviço |
+|---|---|
+| Frontend | Angular 21 / Vercel |
+| Backend | ASP.NET Core / Render |
+| Banco de dados | MySQL / MonsterASP |
+| Documentação da API | Swagger / OpenAPI |
+| Repositório de código | GitHub |
 
 ## 3. Tecnologias utilizadas
 
@@ -60,10 +75,11 @@ Principais dependências identificadas no projeto:
 
 - Angular 21;
 - TypeScript;
-- HTML;
-- CSS;
+- HTML5;
+- CSS3;
 - Angular Router;
-- HttpClient.
+- HttpClient;
+- RxJS.
 
 ### 3.3 Banco de dados
 
@@ -168,8 +184,6 @@ Armazena indicadores relacionados a uma simulação, incluindo produtividade, ef
 Registra informações históricas da produção, incluindo quantidade produzida, quantidade defeituosa, tempo de produção, data e observações.
 
 ### 6.2 Relacionamentos
-
-Os relacionamentos configurados no `FactoryTwinContext` são:
 
 | Entidade principal | Entidade relacionada | Cardinalidade |
 |---|---|---|
@@ -328,7 +342,6 @@ Entre os códigos HTTP utilizados pelas operações estão:
 
 As respostas efetivas dependem da operação e das condições verificadas por cada Controller.
 
-
 ## 8. Segurança e autenticação
 
 A API utiliza autenticação baseada em JSON Web Token (JWT).
@@ -384,30 +397,95 @@ A URL base da API está definida em:
 
 `FactoryTwin.Frontend/src/app/core/config/api.config.ts`
 
-Configuração identificada no ambiente local:
+No ambiente local, a configuração utilizada é:
 
 `https://localhost:7162/api`
 
-O serviço `Api` utiliza o HttpClient do Angular para realizar operações HTTP.
+No ambiente de produção, o frontend utiliza a API hospedada no Render:
 
-No backend, a política CORS `AngularApp` permite requisições provenientes de:
+`https://factorytwin-industrial-digital-twin.onrender.com/api`
+
+A comunicação é realizada por meio do `HttpClient` do Angular, utilizando requisições HTTP para os endpoints disponibilizados pelo backend.
+
+### 9.1 Configuração CORS
+
+O backend utiliza a política CORS `AngularApp` para permitir requisições provenientes das origens configuradas.
+
+As origens utilizadas no projeto são:
 
 - `http://localhost:4200`;
-- `https://localhost:4200`.
+- `https://localhost:4200`;
+- `https://factory-twin-industrial-digital-twi.vercel.app`.
 
-A API também utiliza redirecionamento para HTTPS.
+A API também utiliza redirecionamento para HTTPS, contribuindo para a proteção da comunicação em produção.
 
 ## 10. Documentação e testes da API
 
-O projeto utiliza Swagger para documentar e testar os endpoints durante o desenvolvimento.
+O projeto utiliza Swagger / OpenAPI para documentar e testar os endpoints.
 
 A configuração do Swagger inclui o esquema de autenticação Bearer, permitindo informar o token JWT para testar endpoints protegidos.
 
-A interface Swagger é habilitada quando a aplicação está no ambiente de desenvolvimento.
+A documentação da API está disponível no ambiente de produção pelo endereço:
 
-## 11. Configuração do ambiente
+`https://factorytwin-industrial-digital-twin.onrender.com/swagger`
 
-### 11.1 Backend
+A interface permite visualizar as rotas, consultar os parâmetros esperados e realizar testes das operações disponibilizadas pela API.
+
+## 11. Implantação em produção
+
+O FactoryTwin está publicado em serviços externos, permitindo o acesso pela internet sem necessidade de executar o projeto localmente.
+
+### 11.1 Frontend — Vercel
+
+O frontend Angular está hospedado no Vercel.
+
+Endereço da aplicação:
+
+`https://factory-twin-industrial-digital-twi.vercel.app/login`
+
+A aplicação utiliza a URL de produção da API para consultar e enviar informações ao backend.
+
+### 11.2 Backend — Render
+
+O backend ASP.NET Core está hospedado no Render.
+
+Endereço da API:
+
+`https://factorytwin-industrial-digital-twin.onrender.com`
+
+A implantação utiliza o Dockerfile presente no diretório `FactoryTwin.API/`.
+
+As configurações necessárias para o funcionamento da API são fornecidas por variáveis de ambiente, incluindo a string de conexão MySQL e os parâmetros de autenticação JWT.
+
+### 11.3 Banco de dados — MonsterASP
+
+O banco de dados MySQL está hospedado no MonsterASP.
+
+O backend utiliza uma conexão externa configurada por variável de ambiente no Render.
+
+As credenciais de acesso são mantidas nas configurações privadas do serviço e não devem ser incluídas em arquivos versionados ou na documentação pública.
+
+### 11.4 Variáveis de ambiente
+
+As configurações utilizadas pelo backend incluem:
+
+- `ConnectionStrings__DefaultConnection`;
+- `Jwt__Key`;
+- `Jwt__Issuer`;
+- `Jwt__Audience`;
+- `Jwt__ExpiresInMinutes`.
+
+Os valores reais devem ser definidos diretamente nas configurações do ambiente de hospedagem.
+
+Não inserir senhas, chaves JWT ou credenciais reais no GitHub.
+
+### 11.5 Observação sobre a hospedagem
+
+A instância gratuita do Render pode entrar em inatividade após um período sem requisições. Nesse caso, a primeira solicitação pode demorar mais para responder enquanto o serviço volta a iniciar.
+
+## 12. Configuração do ambiente local
+
+### 12.1 Backend
 
 É necessário possuir o SDK do .NET compatível com o projeto e um servidor MySQL configurado.
 
@@ -419,11 +497,9 @@ A aplicação exige a configuração:
 - `Jwt:Audience`;
 - `Jwt:ExpiresInMinutes`.
 
-As informações sensíveis devem ser configuradas por mecanismos seguros, como User Secrets no ambiente de desenvolvimento ou variáveis de ambiente em outros ambientes.
+As informações sensíveis devem ser configuradas por mecanismos seguros, como User Secrets no ambiente de desenvolvimento.
 
-Não inserir senhas, chaves JWT ou credenciais reais em arquivos versionados.
-
-Para restaurar dependências e compilar o backend, utilizar:
+Para restaurar dependências e compilar o backend:
 
 ```bash
 dotnet restore FactoryTwin.API/FactoryTwin.API.csproj
@@ -436,11 +512,11 @@ Para executar a API:
 dotnet run --project FactoryTwin.API/FactoryTwin.API.csproj
 ```
 
-### 11.2 Frontend
+### 12.2 Frontend
 
 É necessário possuir Node.js e npm compatíveis com a versão do Angular utilizada.
 
-Na pasta `FactoryTwin.Frontend`, instalar as dependências com:
+Na pasta `FactoryTwin.Frontend`, instalar as dependências:
 
 ```bash
 npm ci
@@ -456,7 +532,7 @@ A URL local configurada para o frontend é:
 
 `http://localhost:4200`
 
-## 12. Migrations
+## 13. Migrations
 
 O projeto possui migrations do Entity Framework Core no diretório `FactoryTwin.API/Migrations/`.
 
@@ -464,27 +540,55 @@ Esses arquivos registram a evolução do modelo de dados e permitem manter o esq
 
 Antes de aplicar alterações no banco, recomenda-se revisar as migrations e realizar backup dos dados relevantes.
 
-## 13. Situação técnica e pontos de atenção
+## 14. Testes e validação do sistema
 
-Na validação realizada durante o desenvolvimento:
+Durante o desenvolvimento e a implantação, foram realizados testes de compilação, integração e autenticação.
 
-- O backend foi compilado com sucesso em etapas anteriores.
-- O frontend foi compilado com sucesso, apresentando avisos de orçamento de bundle e CSS.
-- O login foi testado com sucesso.
-- A integração entre frontend, API e banco local foi exercitada.
-- Foram testadas operações de cadastro e outras funcionalidades em diferentes módulos.
+Entre as validações realizadas estão:
 
-Pontos que ainda exigem validação ou evolução:
+- Compilação do backend em ambiente de desenvolvimento.
+- Compilação do frontend Angular.
+- Conexão do backend com o banco de dados MySQL hospedado.
+- Teste de cadastro de usuário pela API publicada.
+- Teste de autenticação pela API publicada.
+- Teste de login pela interface frontend publicada.
+- Verificação da disponibilidade da documentação Swagger em produção.
+- Testes funcionais dos módulos e operações da aplicação.
 
-- Configuração de ambiente de produção.
-- Publicação online do frontend, backend e banco de dados.
-- Revisão dos indicadores e fórmulas de desempenho.
-- Revisão dos avisos de tamanho dos arquivos gerados pelo Angular.
-- Validação final dos fluxos e operações de todos os módulos.
+O cadastro realizado na API publicada retornou resposta de sucesso, e o acesso pela interface online também foi validado.
 
-A aplicação foi validada em ambiente local. A publicação em produção não é considerada concluída nesta documentação.
+O frontend, backend e banco de dados encontram-se integrados no ambiente de produção.
+
+## 15. Limitações e pontos de atenção
+
+O FactoryTwin realiza cálculos e análises a partir dos dados cadastrados e informados pelos usuários.
+
+Os indicadores de produtividade, eficiência e desempenho não representam necessariamente medições provenientes de sensores industriais em tempo real.
+
+O módulo de otimização utiliza regras e comparações dos dados disponíveis. Não utiliza inteligência artificial preditiva e não altera automaticamente os registros ou parâmetros da produção.
+
+Durante a compilação do frontend foram identificados avisos relacionados aos limites de tamanho de arquivos JavaScript e CSS. Esses avisos não impediram a geração do build nem a publicação da aplicação.
+
+A disponibilidade e o tempo de resposta dos serviços externos dependem das condições das plataformas de hospedagem utilizadas.
+
+## 16. Repositório e código-fonte
+
+O código-fonte do FactoryTwin está disponível no GitHub:
+
+`https://github.com/moniquemedeiros-design/FactoryTwin-Industrial-Digital-Twin`
+
+O repositório contém:
+
+- `FactoryTwin.API/`: código-fonte do backend.
+- `FactoryTwin.Frontend/`: código-fonte do frontend.
+- `docs/`: documentação técnica e funcional.
+- `.gitignore`: regras para arquivos que não devem ser versionados.
+- `README.md`: apresentação e instruções gerais do projeto.
+
+As credenciais de acesso, chaves privadas e configurações sensíveis não devem ser armazenadas no repositório público.
 
 ---
 
 **Documento:** Documentação Técnica do FactoryTwin  
-**Repositório:** FactoryTwin — Industrial Digital Twin
+**Repositório:** FactoryTwin — Industrial Digital Twin  
+**Ambiente de produção:** Vercel, Render e MonsterASP.
