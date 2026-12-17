@@ -40,7 +40,8 @@ builder.Services.AddCors(options =>
         policy
             .WithOrigins(
                 "http://localhost:4200",
-                "https://localhost:4200"
+                "https://localhost:4200",
+                "https://factory-twin-industrial-digital-twi.vercel.app"
             )
             .AllowAnyHeader()
             .AllowAnyMethod();
