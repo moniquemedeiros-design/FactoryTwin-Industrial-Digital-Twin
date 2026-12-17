@@ -159,11 +159,8 @@ var app = builder.Build();
 // SWAGGER
 // ==========================================
 
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
+app.UseSwagger();
+app.UseSwaggerUI();
 
 // ==========================================
 // MIDDLEWARES
